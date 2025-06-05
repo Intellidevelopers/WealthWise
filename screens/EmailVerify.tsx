@@ -1,0 +1,127 @@
+import { useNavigation } from '@react-navigation/native';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  NativeSyntheticEvent,
+  TextInputKeyPressEventData,
+} from 'react-native';
+import { AntDesign } from '@expo/vector-icons';
+
+const EmailVerify = () => {
+  const [code, setCode] = useState(['', '', '', '', '', '']);
+  const [timer, setTimer] = useState(30);
+  const navigation = useNavigation();
+  const inputsRef = useRef<Array<TextInput | null>>([]);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (timer > 0) {
+      interval = setInterval(() => setTimer((t) => t - 1), 1000);
+    }
+    return () => clearInterval(interval);
+  }, [timer]);
+
+  const handleChange = (text: string, index: number) => {
+    // only accept single digit
+    if (!/^\d?$/.test(text)) return;
+
+    const newCode = [...code];
+    newCode[index] = text;
+    setCode(newCode);
+
+    if (text && index < inputsRef.current.length - 1) {
+      // move forward on digit entry
+      inputsRef.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyPress = (
+    e: NativeSyntheticEvent<TextInputKeyPressEventData>,
+    index: number
+  ) => {
+    if (e.nativeEvent.key === 'Backspace') {
+      if (code[index] === '') {
+        // if current is already empty, jump back
+        if (index > 0) {
+          inputsRef.current[index - 1]?.focus();
+          const newCode = [...code];
+          newCode[index - 1] = '';
+          setCode(newCode);
+        }
+      } else {
+        // if current has a digit, just clear it
+        const newCode = [...code];
+        newCode[index] = '';
+        setCode(newCode);
+      }
+    }
+  };
+
+  return (
+    <ScrollView
+      className="flex-1 bg-white px-6 pt-16"
+      contentContainerStyle={{ flexGrow: 1 }}
+    >
+      {/* Title */}
+      <Text className="text-3xl text-black mb-2 mt-4" style={{ fontFamily: 'Bold' }}>
+        Almost there
+      </Text>
+      <Text className="text-base text-gray-600 mb-12" style={{ fontFamily: 'Regular' }}>
+        Please enter the 6-digit code sent to your email{' '}
+        <Text className="text-purple-500 font-medium" style={{ fontFamily: 'Medium' }}>
+          contact.uiuxexperts@gmail.com
+        </Text>{' '}
+        for verification.
+      </Text>
+
+      {/* OTP Inputs */}
+      <View className="flex-row justify-between mb-12">
+        {code.map((value, index) => (
+          <TextInput
+            key={index}
+            ref={(el) => { inputsRef.current[index] = el; }}
+            className="w-14 h-14 bg-gray-200 rounded-md text-center text-lg"
+            keyboardType="number-pad"
+            maxLength={1}
+            value={value}
+            onChangeText={(text) => handleChange(text, index)}
+            onKeyPress={(e) => handleKeyPress(e, index)}
+            autoFocus={index === 0}
+            style={{ fontFamily: 'Bold' }}
+          />
+        ))}
+      </View>
+
+      {/* Verify Button */}
+      <TouchableOpacity onPress={() => (navigation as any).navigate('Login')} className="bg-purple-600 rounded-xl py-4 items-center mb-6">
+        <Text className="text-white text-2xl">Verify</Text>
+      </TouchableOpacity>
+
+      {/* Resend Timer */}
+      <View className="items-center mt-6">
+        <Text className="text-lg text-gray-700">
+          Didn’t receive any code?{' '}
+          <Text className="text-black font-medium">Resend Again</Text>
+        </Text>
+        <Text className="text-md text-gray-400 mt-1">
+          Request new code in 00:{timer < 10 ? `0${timer}` : timer}s
+        </Text>
+      </View>
+
+      {/* Back Button */}
+      <TouchableOpacity
+        className="w-16 h-16 bg-black rounded-full justify-center items-center"
+        onPress={() => navigation.goBack()}
+        style={{ marginTop: 'auto', marginBottom: 70 }}
+      >
+        <AntDesign name="left" color="white" size={18} />
+      </TouchableOpacity>
+    </ScrollView>
+  );
+};
+
+export default EmailVerify;

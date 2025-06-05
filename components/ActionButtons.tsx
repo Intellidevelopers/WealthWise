@@ -1,0 +1,24 @@
+import React from 'react';
+import { View, TouchableOpacity, Text } from 'react-native';
+import CircularProgress from './CircularProgress';
+
+const ActionButtons = () => {
+  return (
+    <View className="mx-4 mt-6 mb-6 bg-white rounded-2xl p-5 py-6">
+      <Text className="text-3xl text-black" style={{ fontFamily: 'SemiBold' }}>
+        How many hours you studied this week
+      </Text>
+
+      <View className="flex-row justify-between items-center mt-4">
+        <TouchableOpacity className="bg-purple-600 w-[50%] rounded-lg py-4 mr-4 items-center">
+          <Text className="text-white font-medium">Let's start</Text>
+        </TouchableOpacity>
+
+        {/* Circular Progress */}
+        <CircularProgress progress={0.65} label="2h 15m" />
+      </View>
+    </View>
+  );
+};
+
+export default ActionButtons;
