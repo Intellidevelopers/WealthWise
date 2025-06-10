@@ -12,7 +12,7 @@ const services = [
     image: require('../assets/AI.png'),
     bgColor: 'bg-purple-100',
     textColor: 'text-purple-600',
-    route: 'AIChatbotScreen',
+    route: 'Comingsoon',
   },
   {
     id: 2,
@@ -21,7 +21,7 @@ const services = [
     image: require('../assets/coding.webp'),
     bgColor: 'bg-blue-100',
     textColor: 'text-blue-600',
-    route: 'Playground',
+    route: 'Comingsoon',
   },
   {
     id: 3,
@@ -39,7 +39,7 @@ const services = [
     image: require('../assets/des.png'),
     bgColor: 'bg-pink-100',
     textColor: 'text-pink-600',
-    route: 'Canva',
+    route: 'Comingsoon',
   },
   {
     id: 5,
@@ -57,7 +57,7 @@ const services = [
     image: require('../assets/forex.png'),
     bgColor: 'bg-red-100',
     textColor: 'text-red-600',
-    route: 'ForexTradingScreen',
+    route: 'Comingsoon',
   },
 ];
 

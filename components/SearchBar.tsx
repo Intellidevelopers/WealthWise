@@ -5,7 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 const SearchBar = () => {
   return (
-    <View className="flex-row items-center px-4 mt-4">
+    <View className="flex-row items-center px-4 mt-">
       {/* Search input wraps flex-1 so it expands */}
       <View className="flex-row items-center flex-1 bg-white rounded-2xl px-4 py-3">
         <Ionicons name="search-outline" size={20} color="#9ca3af" />

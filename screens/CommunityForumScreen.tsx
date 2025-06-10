@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   TouchableWithoutFeedback,
+  ImageBackground,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler'
@@ -52,7 +53,7 @@ const CURRENT_USER = {
 
 // Add group info for header
 const GROUP_INFO = {
-  name: 'WealthWise Community',
+  name: 'Forex Trading',
   avatar: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=facearea&w=256&h=256',
   members: 128,
 }
@@ -295,8 +296,9 @@ export default function CommunityForumScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1 bg-white"
       >
-        {/* Forum Header */}
-        <View className="flex-row items-center px-4 py-3 pt-20 bg-blue-600">
+        <ImageBackground source={require('../assets/pattern2.png')} className='flex-1'>
+                  {/* Forum Header */}
+        <View className="flex-row items-center px-4 py-3 pt-16 bg-gray-800">
           <Image
             source={{ uri: GROUP_INFO.avatar }}
             className="w-12 h-12 rounded-full border-2 border-white"
@@ -331,22 +333,23 @@ export default function CommunityForumScreen() {
         )}
 
         {/* Input Container */}
-        <View className="flex-row items-center mb-8 px-4 py-2 border-t border-gray-200 bg-white">
+        <View className="flex-row items-center mb-8 px-4">
           <TextInput
             placeholder={replyingTo ? 'Type your reply...' : 'Type a message...'}
             value={inputText}
             onChangeText={setInputText}
-            className="flex-1 rounded-full border border-gray-300 px-4 py-4 text-base"
+            className="flex-1 rounded-full border border-gray-300 px-4 py-4 text-base bg-gray-200"
           />
           <TouchableOpacity
             onPress={sendMessage}
             disabled={!inputText.trim()}
-            className={`ml-2 rounded-full bg-blue-600 p-3 ${!inputText.trim() ? 'opacity-50' : ''}`}
+            className={`ml-2 rounded-full bg-white p-3 ${!inputText.trim() ? 'opacity-50' : ''}`}
           >
-            <Ionicons name="send" size={24} color="white" />
+            <Ionicons name="send" size={24} color="purple" />
           </TouchableOpacity>
         </View>
         <StatusBar style='light'/>
+        </ImageBackground>
       </KeyboardAvoidingView>
     </GestureHandlerRootView>
   )

@@ -8,7 +8,7 @@ import { colors } from './components/colors';       // your color palette
 import WelcomeScreen from './screens/WelcomeScreen';
 import { useFonts } from 'expo-font';
 import OnboardingScreens from './screens/OnboardingScreens';
-import type { RootStackParamList } from './types';
+// import type { RootStackParamList } from './types';
 import SignupScreen from './screens/SignupScreen';
 import LoginScreen from './screens/LoginScreen';
 import EmailVerify from './screens/EmailVerify';
@@ -21,6 +21,17 @@ import Communities from './screens/Communities';
 import Playground from './screens/Playground';
 import Output from './screens/OutPut';
 import Canva from './screens/Canva';
+import ChatScreen from './screens/ChatScreen';
+import { RootStackParamList } from './types';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Notification from './screens/Notification';
+import StoreFront from './screens/StoreFront';
+import Forex from './screens/Forex';
+import ComingSoon from './screens/ComingSoon';
+import VideoCall from './screens/VideoCall';
+import VoiceCall from './screens/VoiceCall';
+import SubscriptionCover from './screens/SubscriptionCover';
+import SubscriptionPlans from './screens/SubscriptionPlans';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 // 5. App entrypoint
@@ -43,6 +54,7 @@ export default function App() {
   }
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <NavigationContainer>
       <Stack.Navigator
         screenOptions={{
@@ -50,8 +62,9 @@ export default function App() {
           headerTintColor: '#fff',
         }}
       >
-        <Stack.Screen name="Main" component={BottomTabs} options={{ headerShown: false }} />
         <Stack.Screen name="Welcome" component={WelcomeScreen}    options={{ headerShown: false }} />
+        <Stack.Screen name="SubscriptionCover" component={SubscriptionCover} options={{ headerShown: false }} />
+        <Stack.Screen name="Main" component={BottomTabs} options={{ headerShown: false }} />
         <Stack.Screen name="EmailVerify" component={EmailVerify} options={{ headerShown: false }} />
         <Stack.Screen name="Signup" component={SignupScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Onboarding" component={OnboardingScreens} options={{ headerShown: false }} />
@@ -64,7 +77,16 @@ export default function App() {
         <Stack.Screen name="Playground" component={Playground} options={{ headerShown: false }} />
         <Stack.Screen name="OutPut" component={Output} options={{ headerShown: false }} />
         <Stack.Screen name="Canva" component={Canva} options={{ headerShown: false }} />
+        <Stack.Screen name="ChatScreen" component={ChatScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Notification" component={Notification} options={{ headerShown: false }} />
+        <Stack.Screen name="Store" component={StoreFront} options={{ headerShown: false }} />
+        <Stack.Screen name="Forex" component={Forex} options={{ headerShown: false }} />
+        <Stack.Screen name="Comingsoon" component={ComingSoon} options={{ headerShown: false }} />
+        <Stack.Screen name="VideoCall" component={VideoCall} options={{ headerShown: false }} />
+        <Stack.Screen name="VoiceCall" component={VoiceCall} options={{ headerShown: false }} />
+        <Stack.Screen name="SubscriptionPlans" component={SubscriptionPlans} options={{ headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
+    </GestureHandlerRootView>
   );
 }

@@ -17,7 +17,7 @@ const FeaturedCoursesSection: React.FC<FeaturedCoursesSectionProps> = ({ courses
         </TouchableOpacity>
       </View>
       <Text className="text-sm text-gray-500 px-4 mt-1">
-        Boost your global skills and career with HiStudy.
+        Boost your global skills and career with WealthWise.
       </Text>
       <ScrollView
         horizontal

@@ -40,39 +40,39 @@ const [isLoading, setIsLoading] = useState(false);
 
   const renderLesson = ({ item }: { item: Lesson }) => (
     <TouchableOpacity className="flex-row items-center mb-6" activeOpacity={0.8}>
-  {item.watched ? (
-    // Watched: Show regular play icon
-    <Ionicons name="play-circle" size={45} color="#6A1BFF" />
-  ) : (
-    // Unwatched: Show blurred play button
-    <BlurView
-      intensity={60}
-      tint="light"
-      className="w-[45px] h-[45px] rounded-full overflow-hidden justify-center items-center"
-    >
-      <Ionicons name="play-circle" size={45} color="#6A1BFF" />
-    </BlurView>
-  )}
+      {item.watched ? (
+        // Watched: Show regular play icon
+        <Ionicons name="play-circle" size={45} color="#6A1BFF" />
+      ) : (
+        // Unwatched: Show blurred play button
+        <BlurView
+          intensity={60}
+          tint="light"
+          className="w-[45px] h-[45px] rounded-full overflow-hidden justify-center items-center"
+        >
+          <Ionicons name="play-circle" size={45} color="#6A1BFF" />
+        </BlurView>
+      )}
 
-  <View className="flex-1 ml-3">
-    <Text
-      className={`text-lg font-semibold ${!item.watched ? 'text-gray-400' : 'text-gray-800'}`}
-      numberOfLines={1}
-      style={{ fontFamily: 'SemiBold' }}
-    >
-      {item.title}
-    </Text>
-    <Text className={`${!item.watched ? 'text-gray-400' : 'text-gray-500'} text-sm mt-1`}>
-      {item.duration}
-    </Text>
-  </View>
+      <View className="flex-1 ml-3">
+        <Text
+          className={`text-lg font-semibold ${!item.watched ? 'text-gray-400' : 'text-gray-800'}`}
+          numberOfLines={1}
+          style={{ fontFamily: 'SemiBold' }}
+        >
+          {item.title}
+        </Text>
+        <Text className={`${!item.watched ? 'text-gray-400' : 'text-gray-500'} text-sm mt-1`}>
+          {item.duration}
+        </Text>
+      </View>
 
-  <MaterialIcons
-    name="keyboard-arrow-right"
-    size={24}
-    color={item.watched ? '#6A1BFF' : 'rgba(51,51,51,0.4)'}
-  />
-</TouchableOpacity>
+      <MaterialIcons
+        name="keyboard-arrow-right"
+        size={24}
+        color={item.watched ? '#6A1BFF' : 'rgba(51,51,51,0.4)'}
+      />
+    </TouchableOpacity>
 
   );
 

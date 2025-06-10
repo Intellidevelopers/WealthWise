@@ -1,4 +1,3 @@
-// screens/OnboardingScreens.tsx
 import React, { useRef, useState } from 'react';
 import {
   View,
@@ -11,7 +10,7 @@ import {
 } from 'react-native';
 import { AntDesign, Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import type { RootStackParamList } from '../types';  // adjust path if needed
+import type { RootStackParamList } from '../types';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 type OnboardingNavProp = NativeStackNavigationProp<
@@ -26,21 +25,39 @@ const ACTIVE_DOT_WIDTH = 26;
 const slides = [
   {
     id: '1',
-    title: 'Explore the world easily',
-    subtitle: 'To your desire',
-    image: require('../assets/images/Welcome.png'),
+    title: 'Learn from Home',
+    subtitle: 'Discover flexible ways to learn online',
+    image: require('../assets/images/3.png'),
   },
   {
     id: '2',
-    title: 'Book with confidence',
-    subtitle: 'Safe & secure',
-    image: require('../assets/images/image1.png'),
+    title: 'Trade Forex Like a Pro',
+    subtitle: 'Stay ahead with live rates & updates',
+    image: require('../assets/images/6.png'),
   },
   {
     id: '3',
-    title: 'Enjoy every moment',
-    subtitle: 'Create unforgettable memories',
-    image: require('../assets/images/image3.png'),
+    title: 'Learn to Code Smart',
+    subtitle: 'Master skills that future-proof you',
+    image: require('../assets/images/5.png'),
+  },
+  {
+    id: '4',
+    title: 'Design with Impact',
+    subtitle: 'Create stunning visuals effortlessly',
+    image: require('../assets/images/1.png'),
+  },
+  {
+    id: '5',
+    title: 'Connect with other learners',
+    subtitle: 'Connect with other learners all over the world.',
+    image: require('../assets/images/2.png'),
+  },
+  {
+    id: '6',
+    title: 'Work together as a Team',
+    subtitle: 'Work together as a team on projects.',
+    image: require('../assets/images/4.png'),
   },
 ];
 
@@ -48,21 +65,18 @@ export default function OnboardingScreens() {
   const scrollX = useRef(new Animated.Value(0)).current;
   const flatListRef = useRef<FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const width = Dimensions.get('window').width;
-    const navigation = useNavigation<OnboardingNavProp>();
+  const navigation = useNavigation<OnboardingNavProp>();
 
   const handleNext = () => {
     if (currentIndex < slides.length - 1) {
       flatListRef.current?.scrollToIndex({ index: currentIndex + 1 });
     } else {
-      // final action
       navigation.navigate('Signup');
-
     }
   };
+
   return (
     <View className="flex-1 bg-white">
-      {/* SLIDES */}
       <Animated.FlatList
         ref={flatListRef}
         data={slides}
@@ -80,7 +94,6 @@ export default function OnboardingScreens() {
         }}
         renderItem={({ item }) => (
           <View style={{ width }} className="flex-1">
-            {/* Top half image */}
             <View className="h-3/5 items-center justify-center">
               <Image
                 source={item.image}
@@ -88,7 +101,6 @@ export default function OnboardingScreens() {
                 resizeMode="contain"
               />
             </View>
-            {/* Bottom text */}
             <View className="h-2/5 px-8 pt-6">
               <Text
                 className="text-black mb-2"
@@ -107,10 +119,10 @@ export default function OnboardingScreens() {
         )}
       />
 
-      {/* PAGINATION & BUTTON */}
+      {/* Pagination & Button */}
       <View className="absolute bottom-10 w-full px-8">
         <View className="flex-row items-center justify-between">
-          {/* Dots */}
+          {/* Pagination Dots */}
           <View className="flex-row">
             {slides.map((_, i) => {
               const inputRange = [(i - 1) * width, i * width, (i + 1) * width];
@@ -139,10 +151,13 @@ export default function OnboardingScreens() {
             })}
           </View>
 
-          {/* Next / Checkmark Button */}
+          {/* Next / Done Button */}
           <TouchableOpacity
             onPress={handleNext}
             className="p-4 rounded-full bg-purple-600"
+            accessibilityLabel={
+              currentIndex === slides.length - 1 ? 'Finish onboarding' : 'Next slide'
+            }
           >
             {currentIndex === slides.length - 1 ? (
               <Ionicons name="checkmark" size={24} color="#fff" />

@@ -24,8 +24,8 @@ const BottomTabs = () => {
               case 'Home':
                 iconName = 'home-outline';
                 break;
-              case 'Explore':
-                iconName = 'search-outline';
+              case 'Practice':
+                iconName = 'code';
                 break;
               case 'My Courses':
                 iconName = 'book-outline';
@@ -45,7 +45,7 @@ const BottomTabs = () => {
         })}
       >
         <Tab.Screen name="Home" component={HomeScreen} />
-        <Tab.Screen name="Explore" component={ExploreScreen} />
+        <Tab.Screen name="Practice" component={ExploreScreen} />
         <Tab.Screen name="My Courses" component={MyCoursesScreen} />
         <Tab.Screen name="Chats" component={Chats} />
         <Tab.Screen name="Account" component={AccountScreen} />

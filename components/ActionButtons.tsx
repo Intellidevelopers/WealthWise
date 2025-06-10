@@ -4,7 +4,7 @@ import CircularProgress from './CircularProgress';
 
 const ActionButtons = () => {
   return (
-    <View className="mx-4 mt-6 mb-6 bg-white rounded-2xl p-5 py-6">
+    <View className="mx-4 mt-6 mb-2 bg-white rounded-2xl p-5 py-6">
       <Text className="text-3xl text-black" style={{ fontFamily: 'SemiBold' }}>
         How many hours you studied this week
       </Text>

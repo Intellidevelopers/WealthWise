@@ -67,7 +67,7 @@ const LoginScreen = () => {
         <TouchableOpacity
           activeOpacity={0.8}
           disabled={!canLogin}
-          onPress={() => navigation.navigate('Main' as never)}
+          onPress={() => navigation.navigate('SubscriptionCover' as never)}
           className={`flex-row justify-center mb-6 rounded-lg py-4 items-center ${
             canLogin ? 'bg-purple-600' : 'bg-purple-600 opacity-50'
           }`}

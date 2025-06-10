@@ -3,6 +3,8 @@ import { View, Button, Platform, Image, ScrollView, StyleSheet, Text, TouchableO
 import { WebView } from 'react-native-webview';
 import WheelColorPicker from 'react-native-wheel-color-picker'; // Updated
 import * as ImagePicker from 'react-native-image-picker';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 
 const fonts = ['Arial', 'Courier New', 'Georgia', 'Times New Roman', 'Verdana'];
 
@@ -46,11 +48,11 @@ const FabricEditor = () => {
   };
 
   return (
-    <View style={{ flex: 1}}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'purple'}}>
       <WebView
         ref={webviewRef}
         originWhitelist={['*']}
-        source={{ uri: 'https://www.fotor.com/design/start' }}
+        source={{ uri: 'https://www.photopea.com/' }}
         onMessage={onMessage}
         javaScriptEnabled
         domStorageEnabled
@@ -58,7 +60,8 @@ const FabricEditor = () => {
         allowUniversalAccessFromFileURLs
         style={{ flex: 1 }}
         />
-    </View>
+        <StatusBar style='light'/>
+    </SafeAreaView>
   );
 };
 

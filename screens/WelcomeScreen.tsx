@@ -30,13 +30,13 @@ const WelcomeScreen = () => {
   }, [navigation, opacity, translateY]);
 
   return (
-    <View className='flex-1 items-center justify-center' style={{ backgroundColor: colors.background }}>
+    <View className='flex-1 items-center justify-center' style={{ backgroundColor: colors.white }}>
       <Image
         source={require('../assets/icons/logo.png')}
         className='w-3/4 h-3/4'
         resizeMode='contain'
       />
-      <Text className='text-sm bg-purple-300 mb-6 px-4 rounded-full text-blue-600' style={{fontFamily: ""}}>Unlock your earning power, one skill at a time. </Text>
+      <Text className='text-sm mb-6 px-4 rounded-full text-black' style={{fontFamily: ""}}>Unlock your earning power, one skill at a time. </Text>
       <ActivityIndicator
         size="large"
         color={colors.primary}

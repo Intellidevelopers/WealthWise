@@ -22,4 +22,21 @@ export type RootStackParamList = {
     language: string;
   };
   Canva: undefined;
+  ChatMessagesListScreen: undefined;
+  ChatScreen: {
+    userId: string;
+    userName: string;
+    avatar: string;
+    lastMessage?: string;
+    messages?: []; // Optional, if you want to pass initial messages
+  };
+  Notification: undefined;
+  Settings: undefined;
+  Store: undefined;
+  Forex: undefined;
+  Comingsoon: undefined;
+  VideoCall: undefined;
+  VoiceCall: undefined;
+  SubscriptionCover: undefined;
+  SubscriptionPlans: undefined;
 };
