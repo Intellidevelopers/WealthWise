@@ -13,6 +13,7 @@ import FeaturedCoursesSection from '../../components/FeaturedCoursesSection'
 import { StatusBar } from 'expo-status-bar'
 import ShopLabel from '../../components/ShopLabel'
 import PopularCoursesSection from '../../components/PopularCoursesSection'
+import Categories from '../../components/Categories'
 
 const HomeScreen = () => {
   const [courses, setCourses] = useState<any[]>([])
@@ -51,13 +52,13 @@ const HomeScreen = () => {
   return (
     <ScrollView showsVerticalScrollIndicator={false} className="flex-1 bg-gray-100">
       <StatusBar style='dark' backgroundColor='white' />
-      <Header userName="Josiah" />
+      <Header />
       <SearchBar />
       <ActionButtons />
       <ShopLabel />
+      <Categories />
       {!loading ? (
         <>
-          <FeaturedCoursesSection courses={courses} />
           <PopularCoursesSection/>
         </>
       ) : (
@@ -65,7 +66,6 @@ const HomeScreen = () => {
           <ActivityIndicator size="large" color="#9333ea" />
         </View>
       )}
-      <Toast />
     </ScrollView>
   )
 }

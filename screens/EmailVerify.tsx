@@ -1,4 +1,3 @@
-import { useNavigation } from '@react-navigation/native';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   ScrollView,
@@ -10,12 +9,44 @@ import {
   TextInputKeyPressEventData,
 } from 'react-native';
 import { AntDesign } from '@expo/vector-icons';
+import axios from 'axios';
+import Toast from 'react-native-toast-message';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+
+// Define your route param types
+type RootStackParamList = {
+  EmailVerify: { email: string };
+  Login: undefined;
+};
 
 const EmailVerify = () => {
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(30);
   const navigation = useNavigation();
+  const route = useRoute<RouteProp<RootStackParamList, 'EmailVerify'>>();
+  const { email } = route.params;
   const inputsRef = useRef<Array<TextInput | null>>([]);
+
+  const verifyOtp = async () => {
+    const otpCode = code.join('');
+    if (otpCode.length !== 6) {
+      Toast.show({ type: 'error', text1: 'Invalid OTP', text2: 'Enter all 6 digits' });
+      return;
+    }
+
+    try {
+      const res = await axios.post(`https://wealthwise-api.onrender.com/api/auth/verify-otp`, {
+        email,
+        otp: otpCode
+      });
+
+      Toast.show({ type: 'success', text1: 'Verified', text2: res.data.message });
+      navigation.navigate('Login' as never);
+    } catch (error: any) {
+      const message = error?.response?.data?.message || 'Verification failed';
+      Toast.show({ type: 'error', text1: 'Error', text2: message });
+    }
+  };
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -26,7 +57,6 @@ const EmailVerify = () => {
   }, [timer]);
 
   const handleChange = (text: string, index: number) => {
-    // only accept single digit
     if (!/^\d?$/.test(text)) return;
 
     const newCode = [...code];
@@ -34,7 +64,6 @@ const EmailVerify = () => {
     setCode(newCode);
 
     if (text && index < inputsRef.current.length - 1) {
-      // move forward on digit entry
       inputsRef.current[index + 1]?.focus();
     }
   };
@@ -45,7 +74,6 @@ const EmailVerify = () => {
   ) => {
     if (e.nativeEvent.key === 'Backspace') {
       if (code[index] === '') {
-        // if current is already empty, jump back
         if (index > 0) {
           inputsRef.current[index - 1]?.focus();
           const newCode = [...code];
@@ -53,7 +81,6 @@ const EmailVerify = () => {
           setCode(newCode);
         }
       } else {
-        // if current has a digit, just clear it
         const newCode = [...code];
         newCode[index] = '';
         setCode(newCode);
@@ -71,11 +98,8 @@ const EmailVerify = () => {
         Almost there
       </Text>
       <Text className="text-base text-gray-600 mb-12" style={{ fontFamily: 'Regular' }}>
-        Please enter the 6-digit code sent to your email{' '}
-        <Text className="text-purple-500 font-medium" style={{ fontFamily: 'Medium' }}>
-          contact.uiuxexperts@gmail.com
-        </Text>{' '}
-        for verification.
+        Please enter the 6-digit code sent to{' '}
+        <Text className="text-purple-500 font-medium">{email}</Text>
       </Text>
 
       {/* OTP Inputs */}
@@ -97,7 +121,7 @@ const EmailVerify = () => {
       </View>
 
       {/* Verify Button */}
-      <TouchableOpacity onPress={() => (navigation as any).navigate('Login')} className="bg-purple-600 rounded-xl py-4 items-center mb-6">
+      <TouchableOpacity onPress={verifyOtp} className="bg-purple-600 rounded-xl py-4 items-center mb-6">
         <Text className="text-white text-2xl">Verify</Text>
       </TouchableOpacity>
 

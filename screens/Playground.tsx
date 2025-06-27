@@ -1,77 +1,118 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, Platform } from 'react-native';
+import { View, Button, Platform, Image, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../types'; // adjust path as needed
+import WheelColorPicker from 'react-native-wheel-color-picker'; // Updated
+import * as ImagePicker from 'react-native-image-picker';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
-type PlaygroundScreenProp = NativeStackNavigationProp<RootStackParamList, 'Playground'>;
+const fonts = ['Arial', 'Courier New', 'Georgia', 'Times New Roman', 'Verdana'];
 
 const Playground = () => {
-  const navigation = useNavigation<PlaygroundScreenProp>();  // Correctly typed here
-  const editorRef = useRef(null);
-  const [language, setLanguage] = useState('html');
-    const webviewRef = useRef<WebView>(null);
+  const webviewRef = useRef<WebView>(null);
+  const [exportedImage, setExportedImage] = useState<string | null>(null);
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [selectedColor, setSelectedColor] = useState('#000000');
+  const [showFontSelector, setShowFontSelector] = useState(false);
 
-  const [code, setCode] = useState(`<html>
-  <body>
-    <h1>Hello Monaco!</h1>
-  </body>
-</html>`);
-
-  const handleRun = () => {
-    navigation.navigate('OutPut', { code, language });  // no error now
+  const sendMessage = (message: any) => {
+    webviewRef.current?.postMessage(JSON.stringify(message));
   };
 
-  // Handle messages from the WebView (code changes)
   const onMessage = (event: any) => {
     try {
       const msg = JSON.parse(event.nativeEvent.data);
-      if (msg.type === 'codeChange') {
-        setCode(msg.code);
+      if (msg.type === 'exportImage') {
+        setExportedImage(msg.data);
       }
-    } catch {
-      // ignore JSON errors
-    }
+    } catch (e) {}
   };
 
-  // Load editor.html locally on iOS, or via Android asset path
-  const editorSource = Platform.OS === 'android'
-    ? { uri: 'file:///android_asset/editor.html' }
-    : require('../assets/editor.html');
+  const pickImage = () => {
+    ImagePicker.launchImageLibrary(
+      { mediaType: 'photo', includeBase64: true },
+      (response) => {
+        if (response.didCancel || response.errorCode) {
+          console.log('Image picker cancelled or error');
+        } else if (response.assets && response.assets.length > 0) {
+          const asset = response.assets[0];
+          if (asset.base64) {
+            const base64Image = `data:${asset.type};base64,${asset.base64}`;
+            sendMessage({ type: 'insertImage', data: base64Image });
+          } else if (asset.uri) {
+            sendMessage({ type: 'insertImage', data: asset.uri });
+          }
+        }
+      }
+    );
+  };
 
   return (
-    <View style={{ flex: 1 }}>
-      {/* Header */}
-      <View style={{ height: 80, backgroundColor: '#007acc', justifyContent: 'center', paddingHorizontal: 15, }}>
-        <Text style={{ color: '#fff', fontSize: 22, fontWeight: 'bold', marginTop: 30 }}>Code Playground</Text>
-      </View>
-
-      {/* Monaco Editor */}
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'purple'}}>
       <WebView
         ref={webviewRef}
-        source={editorSource}
+        originWhitelist={['*']}
+        source={{ uri: 'https://codepen.io/pen/' }}
         onMessage={onMessage}
         javaScriptEnabled
         domStorageEnabled
         allowFileAccess
         allowUniversalAccessFromFileURLs
         style={{ flex: 1 }}
-      />
-
-      {/* Run Button */}
-      <TouchableOpacity
-        style={{ backgroundColor: '#28a745', padding: 30 }}
-        onPress={handleRun}
-      >
-        <Text style={{ color: 'white', textAlign: 'center', fontSize: 18, fontWeight: '600' }}>
-          Run Code
-        </Text>
-      </TouchableOpacity>
-      <StatusBar style="light" />
-    </View>
+        />
+        <StatusBar style='light'/>
+    </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+  toolbar: {
+    backgroundColor: '#eee',
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+  },
+  colorPreview: {
+    width: 30,
+    height: 30,
+    borderRadius: 4,
+    marginHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#999',
+  },
+  colorPickerContainer: {
+    position: 'absolute',
+    bottom: 60,
+    left: 20,
+    right: 20,
+    height: 250,
+    backgroundColor: 'white',
+    borderRadius: 8,
+    elevation: 4,
+    padding: 10,
+  },
+  fontSelector: {
+    position: 'absolute',
+    bottom: 60,
+    left: 20,
+    right: 20,
+    backgroundColor: 'white',
+    borderRadius: 8,
+    elevation: 4,
+    padding: 10,
+  },
+  fontOption: {
+    paddingVertical: 10,
+  },
+  previewContainer: {
+    position: 'absolute',
+    bottom: 70,
+    left: 20,
+    right: 20,
+    backgroundColor: 'white',
+    borderRadius: 8,
+    padding: 10,
+    elevation: 4,
+  },
+});
 
 export default Playground;

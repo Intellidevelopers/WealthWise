@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,63 +6,189 @@ import {
   TouchableOpacity,
   FlatList,
   Image,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
   Animated,
+  InteractionManager,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Clipboard from 'expo-clipboard';
+
 
 type Message = {
   id: string;
-  sender: 'user' | 'bot';
+  sender: 'user' | 'bot' | 'typing';
   text: string;
 };
 
+const STORAGE_KEY = '@chat_history';
+
 const AIChatbotScreen = () => {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      sender: 'bot',
-      text: "Hello, Boss! Am Ready To Help You\nAsk me anything on your mind. Am here to assist you!",
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  const flatListRef = useRef<FlatList>(null);
   const slideAnim = useRef(new Animated.Value(-250)).current;
 
-  const handleSend = () => {
+  useEffect(() => {
+    loadMessages();
+  }, []);
+
+  useEffect(() => {
+    saveMessages();
+    InteractionManager.runAfterInteractions(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    });
+  }, [messages]);
+
+  const saveMessages = async () => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch (err) {
+      console.error('Failed to save messages:', err);
+    }
+  };
+
+  const loadMessages = async () => {
+    try {
+      const stored = await AsyncStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        setMessages(JSON.parse(stored));
+      } else {
+        setMessages([
+          {
+            id: '1',
+            sender: 'bot',
+            text:
+              "Hello, Boss! Am Ready To Help You\nAsk me anything on your mind. Am here to assist you!",
+          },
+        ]);
+      }
+    } catch (err) {
+      console.error('Failed to load messages:', err);
+    }
+  };
+
+  const handleSend = async () => {
     if (!input.trim()) return;
-    const userMsg: Message = { id: Date.now().toString(), sender: 'user', text: input };
+
+    const userMsg: Message = {
+      id: Date.now().toString(),
+      sender: 'user',
+      text: input,
+    };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setIsTyping(true);
 
-    setTimeout(() => {
-      const botReply: Message = {
-        id: (Date.now() + 1).toString(),
+    const typingId = (Date.now() + 1).toString();
+    const typingMessage: Message = {
+      id: typingId,
+      sender: 'typing',
+      text: '...',
+    };
+    setMessages((prev) => [...prev, typingMessage]);
+
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer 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',
+        },
+        body: JSON.stringify({
+          model: 'mistralai/mistral-7b-instruct',
+          messages: [
+            { role: 'system', content: 'You are a helpful assistant.' },
+            { role: 'user', content: userMsg.text },
+          ],
+        }),
+      });
+
+      const data = await response.json();
+      const botContent = data?.choices?.[0]?.message?.content?.trim() || "Sorry, I couldn't understand that.";
+
+      const botMsg: Message = {
+        id: (Date.now() + 2).toString(),
         sender: 'bot',
-        text: `You said: ${userMsg.text}`,
+        text: botContent,
       };
-      setMessages((prev) => [...prev, botReply]);
+
+      setMessages((prev) =>
+        prev.map((msg) => (msg.id === typingId ? botMsg : msg))
+      );
+    } catch (error) {
+      console.error('Chatbot error:', error);
+      const errorMsg: Message = {
+        id: (Date.now() + 3).toString(),
+        sender: 'bot',
+        text: 'Oops! Something went wrong. Try again later.',
+      };
+      setMessages((prev) =>
+        prev.map((msg) => (msg.id === typingId ? errorMsg : msg))
+      );
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
-  const renderMessage = ({ item }: { item: Message }) => (
+  const handleNewChat = async () => {
+    const initialMessage: Message = {
+      id: Date.now().toString(),
+      sender: 'bot',
+      text:
+        "Hello, Boss! Am Ready To Help You\nAsk me anything on your mind. Am here to assist you!",
+    };
+    try {
+      await AsyncStorage.removeItem(STORAGE_KEY);
+      setMessages([initialMessage]);
+    } catch (err) {
+      console.error('Failed to reset chat:', err);
+    }
+  };
+
+const renderMessage = ({ item }: { item: Message }) => {
+  const isUser = item.sender === 'user';
+  const isTyping = item.sender === 'typing';
+
+  return (
     <View
       className={`my-1 px-4 py-2 mb-2 rounded-xl max-w-[80%] ${
-        item.sender === 'user' ? 'bg-purple-500 self-end' : 'bg-gray-200 self-start'
+        isUser ? 'bg-purple-500 self-end' : 'bg-gray-200 self-start'
       }`}
+      style={{ position: 'relative' }}
     >
-      <Text className={`text-md ${item.sender === 'user' ? 'text-white' : 'text-black'}`}>{item.text}</Text>
+      {isTyping ? (
+        <Text className="text-black text-md">Thinking...</Text>
+      ) : (
+        <>
+          <Text className={`text-md ${isUser ? 'text-white' : 'text-black'}`}>
+            {item.text}
+          </Text>
+          {!isUser && (
+            <TouchableOpacity
+              onPress={() => Clipboard.setStringAsync(item.text)}
+              style={{
+                position: 'absolute',
+                bottom: 4,
+                right: 6,
+                padding: 4,
+              }}
+            >
+              <Ionicons name="copy-outline" size={16} color="#555" />
+            </TouchableOpacity>
+          )}
+        </>
+      )}
     </View>
   );
+};
 
   const openSidebar = () => {
     setIsSidebarOpen(true);
@@ -83,7 +209,6 @@ const AIChatbotScreen = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      {/* Sidebar Overlay */}
       {isSidebarOpen && (
         <TouchableWithoutFeedback onPress={closeSidebar}>
           <View
@@ -109,7 +234,9 @@ const AIChatbotScreen = () => {
                 top: 0,
               }}
             >
-              <Text style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 20, marginTop: 40 }}>History</Text>
+              <Text style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 20, marginTop: 40 }}>
+                History
+              </Text>
               {messages.filter((msg) => msg.sender === 'user').length === 0 ? (
                 <Text>No history yet</Text>
               ) : (
@@ -130,12 +257,14 @@ const AIChatbotScreen = () => {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <View style={{ flex: 1 }}>
             {/* Header */}
             <View className="flex-row items-center justify-between px-4 py-2">
               <Ionicons name="menu" size={24} color="black" onPress={openSidebar} />
               <Text className="text-2xl font-bold">Wise-GPT</Text>
+              <TouchableOpacity onPress={handleNewChat}>
+                <Ionicons name="create-outline" size={24} color="black" />
+              </TouchableOpacity>
             </View>
 
             {/* Welcome Section */}
@@ -154,21 +283,15 @@ const AIChatbotScreen = () => {
 
             {/* Chat Area */}
             <FlatList
+              ref={flatListRef}
               data={messages}
               keyExtractor={(item) => item.id}
               renderItem={renderMessage}
               className="flex-1 px-4"
-              contentContainerStyle={{ paddingBottom: 80 }}
+              contentContainerStyle={{ paddingBottom: 100 }}
             />
 
-            {isTyping && (
-              <View className="flex-row items-center px-4 pb-2">
-                <ActivityIndicator size="small" color="#555" />
-                <Text className="ml-2 text-gray-500">Typing...</Text>
-              </View>
-            )}
-
-            {/* Input Area */}
+            {/* Input */}
             <View className="absolute pb-2 bottom-0 left-0 right-0 flex-row items-center p-4 bg-white border-t border-gray-200">
               <TextInput
                 placeholder="Ask what's on your mind..."
@@ -181,7 +304,6 @@ const AIChatbotScreen = () => {
               </TouchableOpacity>
             </View>
           </View>
-        </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

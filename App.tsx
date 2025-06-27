@@ -32,6 +32,15 @@ import VideoCall from './screens/VideoCall';
 import VoiceCall from './screens/VoiceCall';
 import SubscriptionCover from './screens/SubscriptionCover';
 import SubscriptionPlans from './screens/SubscriptionPlans';
+import CoursePaymentSummary from './screens/CoursePaymentSummary';
+import CategoryPage from './screens/CategoryPage';
+import AllCategories from './screens/AllCategories';
+import KnowledgeBaseScreen from './screens/KnowledgeBaseScreen';
+import NetworkConnectivity from './screens/NetworkConnectivity';
+import NetworkProvider from './components/NetworkProvider';
+import Toast from 'react-native-toast-message';
+import AllCourses from './screens/AllCourses';
+
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 // 5. App entrypoint
@@ -55,6 +64,7 @@ export default function App() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <NetworkProvider>
     <NavigationContainer>
       <Stack.Navigator
         screenOptions={{
@@ -63,8 +73,8 @@ export default function App() {
         }}
       >
         <Stack.Screen name="Welcome" component={WelcomeScreen}    options={{ headerShown: false }} />
-        <Stack.Screen name="SubscriptionCover" component={SubscriptionCover} options={{ headerShown: false }} />
         <Stack.Screen name="Main" component={BottomTabs} options={{ headerShown: false }} />
+        <Stack.Screen name="SubscriptionCover" component={SubscriptionCover} options={{ headerShown: false }} />
         <Stack.Screen name="EmailVerify" component={EmailVerify} options={{ headerShown: false }} />
         <Stack.Screen name="Signup" component={SignupScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Onboarding" component={OnboardingScreens} options={{ headerShown: false }} />
@@ -85,8 +95,16 @@ export default function App() {
         <Stack.Screen name="VideoCall" component={VideoCall} options={{ headerShown: false }} />
         <Stack.Screen name="VoiceCall" component={VoiceCall} options={{ headerShown: false }} />
         <Stack.Screen name="SubscriptionPlans" component={SubscriptionPlans} options={{ headerShown: false }} />
+        <Stack.Screen name="CoursePaymentSummary" component={CoursePaymentSummary} options={{ headerShown: false }} />
+        <Stack.Screen name="CategoryPage" component={CategoryPage} options={{ headerShown: false }} />
+        <Stack.Screen name="AllCategories" component={AllCategories} options={{ headerShown: false }} />
+        <Stack.Screen name="Quize" component={KnowledgeBaseScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Network" component={NetworkConnectivity} options={{ headerShown: false }} />
+        <Stack.Screen name="Courses" component={AllCourses} options={{ headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
+    <Toast />
+    </NetworkProvider>
     </GestureHandlerRootView>
   );
 }

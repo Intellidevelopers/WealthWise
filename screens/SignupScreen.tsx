@@ -8,18 +8,74 @@ import {
   TouchableOpacity,
   Linking,
   ScrollView,
+  ActivityIndicator
 } from 'react-native';
 import { AntDesign, Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 // Make sure you have set up NativeWind (https://www.nativewind.dev/) or a similar tailwind library
+// Add these imports
+import { signup } from '../api/auth.api';
+import useAuthStore from '../store/auth.store';
+import Toast from 'react-native-toast-message';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../types'; // adjust the path
+
 
 const SignupScreen = () => {
-  const [fullName, setFullName] = useState('');
-  const [email,    setEmail]    = useState('');
-  const [phone,    setPhone]    = useState('');
-  const [password, setPassword] = useState('');
-  const [agree,    setAgree]    = useState(false);
-  const navigation = useNavigation();
+  const [firstName, setFirstName] = useState('');
+  const [lastName,  setLastName]  = useState('');
+  const [email,     setEmail]     = useState('');
+  const [phone,     setPhone]     = useState('');
+  const [password,  setPassword]  = useState('');
+  const [agree,     setAgree]     = useState(false);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+const [loading, setLoading] = useState(false);
+
+const handleSignup = async () => {
+  setLoading(true); // ✅ Start loading
+  try {
+    const payload = {
+      firstName,
+      lastName,
+      email,
+      phone,
+      password,
+      role: 'student',
+    };
+
+    const res = await signup(payload);
+
+    if (res?.userId) {
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: res.message,
+      });
+
+      navigation.navigate('EmailVerify', { email });
+    } else {
+      throw new Error(res?.message || 'Signup failed');
+    }
+  } catch (error) {
+    let message = 'Signup failed';
+    if (error && typeof error === 'object' && 'response' in error) {
+      const err = error as { response?: { data?: { message?: string } } };
+      message = err.response?.data?.message || message;
+    } else if (error instanceof Error) {
+      message = error.message;
+    }
+
+    Toast.show({
+      type: 'error',
+      text1: 'Error',
+      text2: message,
+    });
+  } finally {
+    setLoading(false); // ✅ End loading
+  }
+};
+
+
 
   return (
     <ScrollView className="flex-1 bg-white px-6 py-8">
@@ -41,10 +97,21 @@ const SignupScreen = () => {
         <Ionicons name="person-outline" size={20} color="#999" />
         <TextInput
           className="flex-1 h-14 ml-3 text-base text-black"
-          placeholder="Full name"
+          placeholder="First name"
           placeholderTextColor="#999"
-          value={fullName}
-          onChangeText={setFullName}
+          value={firstName}
+          onChangeText={setFirstName}
+        />
+      </View>
+
+      <View className="flex-row items-center bg-gray-100 rounded-lg px-4 mb-8">
+        <Ionicons name="person-outline" size={20} color="#999" />
+        <TextInput
+          className="flex-1 h-14 ml-3 text-base text-black"
+          placeholder="Last name"
+          placeholderTextColor="#999"
+          value={lastName}
+          onChangeText={setLastName}
         />
       </View>
 
@@ -116,18 +183,28 @@ const SignupScreen = () => {
       </TouchableOpacity>
 
       <View style={{marginTop: 20, flex: 1}}>
-                {/* Next Button */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              disabled={!agree}
-              onPress={() => navigation.navigate('EmailVerify' as never)}
-              className={`flex-row justify-center mb-6 rounded-lg py-4 items-center ${
-                agree ? 'bg-purple-600' : 'bg-purple-600 opacity-50'
-              }`}
-              style={{ elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 3.84, }}
-            >
-              <Text className="text-white text-lg font-semibold">Signup</Text>
-            </TouchableOpacity>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          disabled={!agree || loading}
+          onPress={handleSignup}
+          className={`flex-row justify-center mb-6 rounded-lg py-4 items-center ${
+            agree ? 'bg-purple-600' : 'bg-purple-600 opacity-50'
+          }`}
+          style={{
+            elevation: 2,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.25,
+            shadowRadius: 3.84,
+          }}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text className="text-white text-lg font-semibold">Signup</Text>
+          )}
+        </TouchableOpacity>
+
 
             {/* Footer */}
             <View className="flex-row justify-center">

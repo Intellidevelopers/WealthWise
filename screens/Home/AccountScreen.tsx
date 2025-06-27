@@ -1,9 +1,17 @@
 // screens/AccountScreen.tsx
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import HeaderComponent from '../../components/HeaderComponent';
 import { colors } from '../../components/colors';
+import { fetchUserProfile } from '../../api/auth.api';
+
+interface UserProfile {
+  firstName: string;
+  lastName: string;
+  email: string;
+  // Add other properties if needed
+}
 
 /** Helper for a single row item */
 const Row = ({
@@ -55,6 +63,22 @@ const Row = ({
 );
 
 const AccountScreen = () => {
+    const [profile, setProfile] = useState<UserProfile | null>(null);
+  
+    useEffect(() => {
+      (async () => {
+        try {
+          const user = await fetchUserProfile();
+          setProfile(user);
+        } catch (err) {
+          console.error('Failed to fetch user profile:', err);
+        }
+      })();
+    }, []);
+  
+    if (!profile) return <Text className='justify-center text-center mt-12'>Loading profile...</Text>;
+    
+    
   return (
     <View className="flex-1 bg-gray-100">
       {/* Header */}
@@ -77,9 +101,9 @@ const AccountScreen = () => {
             </TouchableOpacity>
           </View>
           <Text className="mt-3 text-2xl font-bold text-gray-900">
-            Maya Atay
+            {profile.firstName}{profile.lastName}
           </Text>
-          <Text className="text-lg text-gray-500">myname@gmail.com</Text>
+          <Text className="text-lg text-gray-500">{profile.email}</Text>
         </View>
 
         {/* Rows */}

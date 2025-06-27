@@ -1,0 +1,162 @@
+import { useRoute, useNavigation } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  FlatList,
+  Image,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
+import { AntDesign } from '@expo/vector-icons';
+import { fetchCoursesByCategory } from '../api/auth.api';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../types';
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'CourseDetails'>;
+
+type Course = {
+  _id: string;
+  id?: string;
+  title: string;
+  duration: string;
+  price: number;
+  thumbnail: string;
+  createdAt?: string;
+  updatedAt?: string;
+  lessons?: Array<{
+    _id: string;
+    title: string;
+    duration: string;
+    videoUrl: string;
+    watched?: boolean;
+  }>;
+  instructor: {
+    firstName: string;
+    lastName: string;
+  };
+};
+
+const CategoryPage = () => {
+  const route = useRoute<any>();
+  const navigation = useNavigation<NavigationProp>();
+  const { categoryId, categoryTitle } = route.params;
+
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    const loadCourses = async () => {
+      try {
+        const data = await fetchCoursesByCategory(categoryId);
+        setCourses(data);
+      } catch (err) {
+        console.error('Error fetching category courses:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCourses();
+  }, [categoryId]);
+
+  const filteredCourses = courses.filter((course) =>
+    course.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const renderItem = ({ item }: { item: Course }) => (
+    <TouchableOpacity
+      className="bg-white rounded-xl p-4 flex-row items-center justify-between mb-4"
+      onPress={() =>
+        navigation.navigate('CourseDetails', {
+          course: {
+            ...item,
+            id: item.id ?? item._id,
+            createdAt: item.createdAt ?? '',
+            updatedAt: item.updatedAt ?? '',
+            lessons: item.lessons?.map((lesson) => ({
+              ...lesson,
+              id: (lesson as any).id ?? lesson._id,
+            })),
+            description: (item as any).description ?? '', // Ensure description is included
+            instructor: {
+              _id: (item.instructor as any)._id ?? '',
+              firstName: item.instructor.firstName,
+              lastName: item.instructor.lastName,
+              email: (item.instructor as any).email ?? '',
+            },
+          },
+        })
+      }
+    >
+      <View className="flex-1">
+        <View
+          className={`self-start px-2 py-0.5 rounded-full mb-2 ${
+            item.price === 0 ? 'bg-green-100' : 'bg-red-100'
+          }`}
+        >
+          <Text
+            className={`text-xs font-semibold ${
+              item.price === 0 ? 'text-green-600' : 'text-red-600'
+            }`}
+          >
+            {item.price === 0 ? 'Free' : 'Pro'}
+          </Text>
+        </View>
+        <Text className="text-lg font-bold text-gray-800">{item.title}</Text>
+        <Text className="text-sm font-medium text-gray-500">
+          Duration: {item.duration}
+        </Text>
+        <Text className="text-sm font-medium text-gray-500">
+          Instructor: {item.instructor.firstName} {item.instructor.lastName}
+        </Text>
+      </View>
+      <Image
+        source={{ uri: item.thumbnail }}
+        className="w-24 h-24 rounded-md ml-4"
+        resizeMode="cover"
+      />
+    </TouchableOpacity>
+  );
+
+  return (
+    <View className="flex-1 bg-gray-100 px-4 pt-16">
+      <TouchableOpacity onPress={() => navigation.goBack()} className="mb-4">
+        <AntDesign name="arrowleft" size={24} color="#000" />
+      </TouchableOpacity>
+      <Text className="text-3xl font-bold mb-4">{categoryTitle}</Text>
+
+      {/* Search Bar */}
+      <View className="flex-row items-center bg-white px-3 py-3 rounded-xl mb-6">
+        <TextInput
+          placeholder="Search Course"
+          placeholderTextColor="#aaa"
+          className="flex-1 text-lg"
+          value={searchTerm}
+          onChangeText={setSearchTerm}
+        />
+        <AntDesign name="search1" size={20} color="#6b7280" />
+      </View>
+
+      {loading ? (
+        <ActivityIndicator size="large" color="#9333ea" />
+      ) : (
+        <FlatList
+          data={filteredCourses}
+          renderItem={renderItem}
+          keyExtractor={(item) => item._id}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <View className="mt-12 items-center justify-center">
+              <Text className="text-gray-500 text-lg">No courses available</Text>
+            </View>
+          }
+        />
+      )}
+    </View>
+  );
+};
+
+export default CategoryPage;

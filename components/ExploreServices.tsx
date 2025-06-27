@@ -12,7 +12,7 @@ const services = [
     image: require('../assets/AI.png'),
     bgColor: 'bg-purple-100',
     textColor: 'text-purple-600',
-    route: 'Comingsoon',
+    route: 'AIChatbotScreen',
   },
   {
     id: 2,
@@ -21,16 +21,16 @@ const services = [
     image: require('../assets/coding.webp'),
     bgColor: 'bg-blue-100',
     textColor: 'text-blue-600',
-    route: 'Comingsoon',
+    route: 'Playground',
   },
   {
     id: 3,
-    title: 'Knowledge Base',
-    description: 'Browse articles and tutorials on various topics',
+    title: 'Quize & Knowledge Base',
+    description: 'Test your knowledge and learn new things',
     image: require('../assets/brain.png'),
     bgColor: 'bg-yellow-100',
     textColor: 'text-yellow-600',
-    route: 'KnowledgeBaseScreen',
+    route: 'Quize',
   },
   {
     id: 4,
@@ -39,7 +39,7 @@ const services = [
     image: require('../assets/des.png'),
     bgColor: 'bg-pink-100',
     textColor: 'text-pink-600',
-    route: 'Comingsoon',
+    route: 'Canva',
   },
   {
     id: 5,
@@ -57,7 +57,7 @@ const services = [
     image: require('../assets/forex.png'),
     bgColor: 'bg-red-100',
     textColor: 'text-red-600',
-    route: 'Comingsoon',
+    route: 'Forex',
   },
 ];
 

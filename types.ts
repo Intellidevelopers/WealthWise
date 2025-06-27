@@ -1,13 +1,51 @@
 // types.ts
+import AllCategories from './screens/AllCategories';
+// Define Course type or import it if defined elsewhere
+
+
+// types/course.d.ts or similar
+export interface Course {
+  id: string;
+  _id: string;
+  title: string;
+  description: string;
+  duration: string;
+  price: number;
+  thumbnail: string;
+  video?: string;
+  instructor: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  createdAt: string;
+  updatedAt: string;
+  rating?: number;
+  lessons?: Array<{
+    id: string;
+    title: string;
+    duration: string;
+    videoUrl: string;
+    watched?: boolean;
+  }>;
+  comments?: {
+    id: string;
+    user: string;
+    content: string;
+    createdAt: string;
+  }[];
+}
+
 export type RootStackParamList = {
   Welcome: undefined;
   Onboarding: undefined;
   Signup: undefined;
   Login: undefined; 
-  EmailVerify: undefined;
+  EmailVerify: { email: string }; 
   Info: undefined;
   Main: undefined; // This will be your bottom tab navigator
-  CourseDetails: { courseId: string }; // Assuming you pass a courseId to the CourseDetails screen
+  CourseDetails: { course: Course }; // Assuming you pass a courseId to the CourseDetails screen
   AIChatbotScreen: undefined;
   ProgrammingScreen: undefined;
   KnowledgeBaseScreen: undefined;
@@ -39,4 +77,13 @@ export type RootStackParamList = {
   VoiceCall: undefined;
   SubscriptionCover: undefined;
   SubscriptionPlans: undefined;
+  CoursePaymentSummary: undefined;
+  CategoryPage: {
+    categoryId: string;
+    categoryTitle: string;
+  },
+  AllCategories: undefined;
+  Quize: undefined;
+  Network: undefined;
+  Courses: undefined;
 };
