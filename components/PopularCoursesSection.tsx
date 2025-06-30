@@ -14,6 +14,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import * as Localization from 'expo-localization';
+import { colors } from './colors';
+import { AntDesign } from '@expo/vector-icons';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'CourseDetails'>;
 
@@ -107,6 +109,8 @@ const PopularCoursesSection: React.FC = () => {
                   }))
                 : undefined,
             },
+            courseId: course.id ?? course._id,
+            isPaid: !!course.price && course.price > 0,
           })
         }
       >
@@ -137,8 +141,8 @@ const PopularCoursesSection: React.FC = () => {
             <Text className="text-xs text-gray-500 ml-1">{course.duration}</Text>
           </View>
           <View className="flex-row items-center">
-            <Ionicons name="star" size={16} color="#fbbf24" />
-            <Text className="text-xs text-gray-500 ml-1">{course.rating ?? 4.5}</Text>
+            <AntDesign name="user" size={16} color={colors.primary} />
+            <Text className="text-sm font-semibold text-gray-500 ml-1">By: {course.instructor?.firstName}</Text>
           </View>
         </View>
 

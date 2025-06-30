@@ -45,10 +45,14 @@ export type RootStackParamList = {
   EmailVerify: { email: string }; 
   Info: undefined;
   Main: undefined; // This will be your bottom tab navigator
-  CourseDetails: { course: Course }; // Assuming you pass a courseId to the CourseDetails screen
+  CourseDetails: {
+     course: Course 
+     courseId: string;
+     isPaid: boolean;
+  };
   AIChatbotScreen: undefined;
   ProgrammingScreen: undefined;
-  KnowledgeBaseScreen: undefined;
+KnowledgeBaseScreen: { courseId: string };
   DesignHubScreen: undefined;
   CommunityForumScreen: undefined;
   ForexTradingScreen: undefined;
@@ -67,6 +71,15 @@ export type RootStackParamList = {
     avatar: string;
     lastMessage?: string;
     messages?: []; // Optional, if you want to pass initial messages
+    conversationId: {
+      _id: string;
+    };
+    participant: {
+      _id: string;
+      firstName: string;
+      lastName: string;
+      avatar: string;
+    };
   };
   Notification: undefined;
   Settings: undefined;
@@ -86,4 +99,11 @@ export type RootStackParamList = {
   Quize: undefined;
   Network: undefined;
   Courses: undefined;
+WebViewScreen: {
+    url: string;
+    courseId: string;
+    userEmail: string;
+    userFullName: string; // Add this
+  };
+  UpdateProfile: undefined;
 };

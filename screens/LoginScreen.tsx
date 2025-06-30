@@ -25,41 +25,42 @@ const LoginScreen = () => {
 
   const canLogin = email.trim().length > 0 && password.trim().length > 0;
 
-  const handleLogin = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.post(`https://wealthwise-api.onrender.com/api/auth/login`, {
-        email,
-        password,
-      });
+const handleLogin = async () => {
+  setLoading(true);
+  try {
+    const res = await axios.post(`https://wealthwise-api.onrender.com/api/auth/login`, {
+      email,
+      password,
+      role: 'student', // ✅ include the required role here
+    });
 
-      const { token, user } = res.data;
-      setAuthData(user, token); // Save to Zustand + AsyncStorage
+    const { token, user } = res.data;
 
-      Toast.show({
-        type: 'success',
-        text1: 'Login Successful',
-        text2: `Welcome back, ${user.firstName}`,
-      });
+    setAuthData(user, token); // Store in Zustand + AsyncStorage
 
-      // ✅ Navigate to home/dashboard screen
-      navigation.navigate('Main'); // replace with your intended screen
+    Toast.show({
+      type: 'success',
+      text1: 'Login Successful',
+      text2: `Welcome back, ${user.firstName}`,
+    });
 
-    } catch (error: any) {
-      const msg =
-        error?.response?.data?.message ||
-        error?.response?.data?.error ||
-        'Login failed. Please try again.';
+    navigation.navigate('Main'); // or your dashboard route
+  } catch (error: any) {
+    const msg =
+      error?.response?.data?.message ||
+      error?.response?.data?.error ||
+      'Login failed. Please try again.';
 
-      Toast.show({
-        type: 'error',
-        text1: 'Login Failed',
-        text2: msg,
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+    Toast.show({
+      type: 'error',
+      text1: 'Login Failed',
+      text2: msg,
+    });
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <ScrollView className="flex-1 bg-white px-6 py-8">

@@ -40,7 +40,8 @@
       "url": "https://u.expo.dev/fae0854a-91b3-4452-ab66-8ec130be537f"
     },
     "plugins": [
-      "expo-localization"
+      "expo-localization",
+      "expo-secure-store"
     ]
   }
 }

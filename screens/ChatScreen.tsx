@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,206 +9,252 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
-  Animated,
+  ActivityIndicator,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialIcons';
-import {
-  PanGestureHandler,
-  State,
-  PanGestureHandlerGestureEvent,
-} from 'react-native-gesture-handler';
-import { colors } from '../components/colors';
-import moment from 'moment';
 import { Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
+import { jwtDecode } from 'jwt-decode';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Toast from 'react-native-toast-message';
+import { Audio } from 'expo-av';
 
-interface Message {
-  id: number;
-  text: string;
-  sender: 'me' | 'other';
-  date?: string;
-  replyTo?: Message | null;
-}
+import { colors } from '../components/colors';
+import {
+  fetchMessagesInConversation,
+  sendMessageToConversation,
+} from '../api/auth.api';
+import io from 'socket.io-client';
+import apiClient from '../api/client';
 
 const ChatScreen = ({ route }: any) => {
-  const { messages: initialMessages } = route.params;
-  const [messages, setMessages] = useState<Message[]>(initialMessages ?? []);
-  const [messageText, setMessageText] = useState('');
-  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const { conversationId, participant } = route.params;
+  const conversationIdStr = typeof conversationId === 'string' ? conversationId : conversationId._id;
+
   const navigation = useNavigation();
+  const [messages, setMessages] = useState<any[]>([]);
+  const [messageText, setMessageText] = useState('');
+  const [currentUserId, setCurrentUserId] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [isParticipantTyping, setIsParticipantTyping] = useState(false);
 
-  // For tracking horizontal pan translation per message (store refs by message ID)
-  const translationXRefs = useRef<{ [key: number]: Animated.Value }>({});
+  const scrollViewRef = useRef<ScrollView>(null);
+  const socketRef = useRef<any>(null);
+  const typingTimeoutRef = useRef<any>(null);
+  const soundRef = useRef<Audio.Sound | null>(null);
 
-  const handleSend = () => {
-    if (!messageText.trim()) return;
+  useEffect(() => {
+    decodeToken();
+    loadMessages();
 
-    const timestamp = moment().format('h:mm A');
-
-    const newMessage: Message = {
-      id: Date.now(),
-      text: messageText,
-      sender: 'me',
-      date: timestamp,
-      replyTo,
+    return () => {
+      socketRef.current?.disconnect();
+      socketRef.current = null;
+      soundRef.current?.unloadAsync();
     };
+  }, []);
 
-    setMessages((prev) => [...prev, newMessage]);
-    setMessageText('');
-    setReplyTo(null);
+  useEffect(() => {
+    if (currentUserId && !socketRef.current) {
+      connectSocket();
+    }
+  }, [currentUserId]);
 
-    setTimeout(() => {
-      const replyTimestamp = moment().format('h:mm A');
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          text: 'Thanks for your message!',
-          sender: 'other',
-          date: replyTimestamp,
-        },
-      ]);
-    }, 1000);
+  const decodeToken = async () => {
+    try {
+      const stored = await AsyncStorage.getItem('auth-storage');
+      if (!stored) return;
+      const parsed = JSON.parse(stored);
+      const token = parsed?.state?.token;
+      if (!token) return;
+      const decoded: any = jwtDecode(token);
+      setCurrentUserId(decoded._id || decoded.id);
+    } catch (err) {
+      console.error('Token decode failed:', err);
+    }
   };
 
-  const onGestureEvent = (messageId: number) =>
-    Animated.event([{ nativeEvent: { translationX: translationXRefs.current[messageId] } }], {
-      useNativeDriver: true,
+  const playMessageSound = async () => {
+    try {
+      const { sound } = await Audio.Sound.createAsync(
+        require('../assets/notification.mp3'),
+        { shouldPlay: true }
+      );
+      soundRef.current = sound;
+    } catch (error) {
+      console.warn('❌ Sound play error:', error);
+    }
+  };
+
+  const connectSocket = () => {
+    socketRef.current = io(apiClient.defaults.baseURL, {
+      transports: ['websocket'],
+      autoConnect: true,
     });
 
-  const onHandlerStateChange = (
-    event: PanGestureHandlerGestureEvent,
-    message: Message,
-    isMe: boolean,
-  ) => {
-    if (!translationXRefs.current[message.id]) {
-      translationXRefs.current[message.id] = new Animated.Value(0);
-    }
+    socketRef.current.on('connect', () => {
+      socketRef.current.emit('userConnected', currentUserId);
+      socketRef.current.emit('join', conversationIdStr);
+    });
 
-    if (event.nativeEvent.state === State.END) {
-      const translationX = event.nativeEvent.translationX;
-
-      if (translationX > 50 && !isMe) {
-        // Trigger reply to message
-        setReplyTo(message);
+    socketRef.current.on('receiveMessage', (message: any) => {
+      if (message.sender?._id !== currentUserId) {
+        Toast.show({
+          type: 'info',
+          text1: `${participant.firstName} sent a message`,
+          text2: message.text,
+        });
+        playMessageSound();
       }
 
-      // Animate message bubble back to original position
-      Animated.timing(translationXRefs.current[message.id], {
-        toValue: 0,
-        duration: 200,
-        useNativeDriver: true,
-      }).start();
+      setMessages((prev) => {
+        const exists = prev.some((m) => m._id === message._id);
+        return exists ? prev : [...prev, message];
+      });
+
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 200);
+    });
+
+    socketRef.current.on('typing', ({ userId }: { userId: string }) => {
+      if (userId !== currentUserId) setIsParticipantTyping(true);
+    });
+
+    socketRef.current.on('stopTyping', ({ userId }: { userId: string }) => {
+      if (userId !== currentUserId) setIsParticipantTyping(false);
+    });
+  };
+
+  const loadMessages = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchMessagesInConversation(conversationIdStr);
+      setMessages(data);
+    } catch (err: any) {
+      console.error('Fetch failed:', err?.response?.data || err.message);
+    } finally {
+      setLoading(false);
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 200);
     }
   };
 
-  const renderMessage = (message: Message) => {
-    const isMe = message.sender === 'me';
+  const handleSend = async () => {
+    if (!messageText.trim()) return;
+    try {
+      const newMessage = await sendMessageToConversation(conversationIdStr, messageText);
+      socketRef.current.emit('sendMessage', {
+        conversationId: conversationIdStr,
+        message: newMessage,
+      });
 
-    if (!translationXRefs.current[message.id]) {
-      translationXRefs.current[message.id] = new Animated.Value(0);
+      setMessages((prev) => {
+        const exists = prev.some((m) => m._id === newMessage._id);
+        return exists ? prev : [...prev, newMessage];
+      });
+
+      setMessageText('');
+      socketRef.current.emit('stopTyping', {
+        conversationId: conversationIdStr,
+        userId: currentUserId,
+      });
+
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 200);
+    } catch (err: any) {
+      console.error('Send failed:', err?.response?.data || err.message);
     }
+  };
 
-    // Interpolate opacity for the "Reply" indicator based on swipe distance
-    const replyOpacity = translationXRefs.current[message.id].interpolate({
-      inputRange: [30, 80],
-      outputRange: [0, 1],
-      extrapolate: 'clamp',
+  const handleTyping = (text: string) => {
+    setMessageText(text);
+    socketRef.current.emit('typing', {
+      conversationId: conversationIdStr,
+      userId: currentUserId,
     });
 
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+
+    typingTimeoutRef.current = setTimeout(() => {
+      socketRef.current.emit('stopTyping', {
+        conversationId: conversationIdStr,
+        userId: currentUserId,
+      });
+    }, 1500);
+  };
+
+  const renderMessage = (message: any) => {
+    const senderId = typeof message.sender === 'string' ? message.sender : message.sender?._id;
+    const isMe = senderId?.toString() === currentUserId?.toString();
+
     return (
-      <PanGestureHandler
-        key={message.id}
-        enabled={!isMe}
-        onGestureEvent={onGestureEvent(message.id)}
-        onHandlerStateChange={(event) => onHandlerStateChange(event, message, isMe)}
+      <View
+        key={message._id}
+        style={[styles.messageRow, isMe ? styles.messageRowRight : styles.messageRowLeft]}
       >
-        <Animated.View
-          style={[
-            styles.messageBubble,
-            isMe ? styles.sent : styles.received,
-            {
-              alignSelf: isMe ? 'flex-end' : 'flex-start',
-              backgroundColor: isMe ? colors.primary : '#fff',
-              transform: [{ translateX: translationXRefs.current[message.id] }],
-            },
-          ]}
-        >
-          {/* Reply indicator */}
-          {!isMe && (
-            <Animated.View style={[styles.replyIndicator, { opacity: replyOpacity }]}>
-              <Icon name="reply" size={20} color={colors.primary} />
-              <Text style={{ color: colors.primary, marginLeft: 5 }}>Reply</Text>
-            </Animated.View>
-          )}
-
-          {message.date && (
-            <Text style={[styles.sectionTitle, { color: isMe ? '#fff' : '#000', fontSize: 10 }]}>
-              {message.date}
-            </Text>
-          )}
-
-          {message.replyTo && (
-            <Text style={{ fontSize: 12, color: '#eee', marginBottom: 4, fontStyle: 'italic' }}>
-              Replying to: {message.replyTo.text}
-            </Text>
-          )}
+        <View style={[styles.messageBubble, isMe ? styles.sent : styles.received]}>
+          <Text style={[styles.sectionTitle, { color: isMe ? '#fff' : '#333', fontSize: 10 }]}>
+            {moment(message.createdAt).format('h:mm A')}
+          </Text>
           <Text style={{ color: isMe ? '#fff' : '#000', fontSize: 16, lineHeight: 22 }}>
             {message.text}
           </Text>
-        </Animated.View>
-      </PanGestureHandler>
+        </View>
+      </View>
     );
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-    >
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <Icon name="arrow-back" size={24} color="#000" />
-            <Image source={{ uri: 'https://i.pravatar.cc/100?img=1' }} style={styles.avatar} />
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <Icon name="arrow-back" size={24} color="#000" />
+            </TouchableOpacity>
+            <Image
+                source={
+                  participant?.avatar
+                    ? { uri: participant?.avatar }
+                    : require('../assets/images/user.png') // local fallback
+                }
+                style={styles.avatar}
+              />
+
             <View>
-              <Text style={styles.userName}>Danny Hopkins</Text>
+              <Text style={styles.userName}>
+                {participant?.firstName || 'Unknown'} {participant?.lastName || ''}
+              </Text>
               <Text style={styles.status}>Online</Text>
             </View>
           </View>
-          <View style={styles.headerIcons}>
-            <TouchableOpacity style={styles.iconButton} onPress={() => navigation.navigate('VoiceCall' as never)}>
-              <Icon name="call" size={24} color={colors.primary} />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.iconButton} onPress={() => navigation.navigate('VideoCall' as never)}>
-              <Icon name="videocam" size={24} color={colors.primary} />
-            </TouchableOpacity>
-          </View>
         </View>
 
-        {/* Chat Content */}
-        <ScrollView showsVerticalScrollIndicator={false} style={styles.chatContainer} contentContainerStyle={styles.chatContent}>
-          {messages.map(renderMessage)}
-        </ScrollView>
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={false}
+          style={styles.chatContainer}
+          contentContainerStyle={styles.chatContent}
+        >
+          {loading ? (
+            <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 50 }} />
+          ) : messages.length === 0 ? (
+            <Text style={{ textAlign: 'center', marginTop: 40, color: '#666' }}>No messages yet</Text>
+          ) : (
+            messages.map(renderMessage)
+          )}
 
-        {/* Reply Box */}
-        {replyTo && (
-          <View style={{ padding: 8, backgroundColor: '#eef', borderTopWidth: 1 }}>
-            <Text>Replying to: {replyTo.text}</Text>
-            <TouchableOpacity onPress={() => setReplyTo(null)}>
-              <Text style={{ color: 'red', marginTop: 4 }}>Cancel Reply</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+          {isParticipantTyping && (
+            <Text style={{ color: '#999', fontStyle: 'italic', marginLeft: 16 }}>
+              {participant.firstName} is typing...
+            </Text>
+          )}
+        </ScrollView>
 
         {/* Input */}
         <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
             value={messageText}
-            onChangeText={setMessageText}
+            onChangeText={handleTyping}
             placeholder="Type a message..."
             placeholderTextColor="#8E8E93"
           />
@@ -222,10 +268,7 @@ const ChatScreen = ({ route }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F2F2F7',
-  },
+  container: { flex: 1, backgroundColor: '#F2F2F7' },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -236,67 +279,24 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E5E5EA',
     paddingTop: 50,
   },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 10,
-  },
-  userName: {
-    fontSize: 18,
-    color: '#000000',
-    fontWeight: '700',
-  },
-  status: {
-    fontSize: 13,
-    color: '#8E8E93',
-  },
-  headerIcons: {
-    flexDirection: 'row',
-  },
-  iconButton: {
-    marginLeft: 24,
-  },
-  chatContainer: {
-    flex: 1,
-  },
-  chatContent: {
-    padding: 16,
-    paddingBottom: 24,
-  },
+  headerLeft: { flexDirection: 'row', alignItems: 'center' },
+  avatar: { width: 40, height: 40, borderRadius: 20, marginRight: 10 },
+  userName: { fontSize: 18, color: '#000', fontWeight: '700' },
+  status: { fontSize: 13, color: '#8E8E93' },
+  chatContainer: { flex: 1 },
+  chatContent: { padding: 16, paddingBottom: 24 },
+  messageRow: { flexDirection: 'row', marginVertical: 6, paddingHorizontal: 10, width: '100%' },
+  messageRowLeft: { justifyContent: 'flex-start' },
+  messageRowRight: { justifyContent: 'flex-end' },
   messageBubble: {
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
-    maxWidth: '90%',
+    maxWidth: '80%',
   },
-  received: {
-    backgroundColor: '#FFFFFF',
-    alignSelf: 'flex-start',
-    borderBottomLeftRadius: 4,
-  },
-  sent: {
-    backgroundColor: colors.primary,
-    alignSelf: 'flex-end',
-    borderBottomRightRadius: 4,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#000000',
-    marginBottom: 8,
-  },
-  replyIndicator: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    position: 'absolute',
-    left: 10,
-    top: 8,
-  },
+  sent: { backgroundColor: colors.primary, borderBottomRightRadius: 4 },
+  received: { backgroundColor: '#E5E5EA', borderBottomLeftRadius: 4 },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#000', marginBottom: 8 },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: '#E5E5EA',
-    paddingBottom: Platform.OS === 'ios' ? 25 : 15, // Adjust for iOS keyboard
+    paddingBottom: Platform.OS === 'ios' ? 25 : 15,
   },
   input: {
     flex: 1,

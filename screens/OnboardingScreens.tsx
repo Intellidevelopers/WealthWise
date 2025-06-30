@@ -103,14 +103,14 @@ export default function OnboardingScreens() {
             </View>
             <View className="h-2/5 px-8 pt-6">
               <Text
-                className="text-black mb-2"
-                style={{ fontFamily: 'SemiBold', fontSize: 42 }}
+                className="text-black mb-1"
+                style={{ fontFamily: 'SemiBold', fontSize: 40 }}
               >
                 {item.title}
               </Text>
               <Text
                 className="text-gray-400"
-                style={{ fontFamily: 'Regular', fontSize: 24 }}
+                style={{ fontFamily: 'Regular', fontSize: 21 }}
               >
                 {item.subtitle}
               </Text>

@@ -1,9 +1,11 @@
 import apiClient from './client';
 import useAuthStore from '../store/auth.store';
 import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 export const login = async (email, password) => {
-  const response = await apiClient.post('/api/auth/login', { email, password });
+  const response = await apiClient.post('/api/auth/login', { email, password, role: 'student' });
   return response.data;
 };
 
@@ -12,10 +14,10 @@ export const signup = async (payload) => {
   return response.data; // { token, user }
 };
 
-export const getProfile = async () => {
-  const response = await apiClient.get('/api/auth/profile');
-  return response.data;
-};
+// export const getProfile = async () => {
+//   const response = await apiClient.get('/api/auth/profile');
+//   return response.data;
+// };
 
 export const fetchUserProfile = async () => {
   const token = useAuthStore.getState().token;
@@ -76,4 +78,117 @@ export const fetchCategories = async () => {
 export const fetchCoursesByCategory = async (categoryId) => {
   const response = await axios.get(`https://wealthwise-api.onrender.com/api/categories/${categoryId}/courses`);
   return response.data;
+};
+
+
+export const fetchConversations = async () => {
+  const res = await apiClient.get('/api/messages/conversations');
+  return res.data;
+};
+
+export const fetchMessagesInConversation = async (conversationId) => {
+  const res = await apiClient.get(`/api/messages/conversations/${conversationId}/messages`);
+  return res.data;
+};
+
+export const sendMessageToConversation = async (conversationId, text) => {
+  const response = await apiClient.post(`/api/messages/conversations/${conversationId}/messages`, { text });
+  return response.data;
+};
+
+
+// api/notifications.api.ts
+export const fetchUnreadCounts = async () => {
+  const res = await apiClient.get('/api/messages/unread-counts');
+  return res.data; // [{ conversationId, count }]
+};
+
+export const createConversation = async (userId) => {
+  const res = await apiClient.post('/api/messages/conversations', { userId });
+  return res.data;
+};
+
+export const getUserById = async (id) => {
+  const res = await apiClient.get(`/api/users/${id}`);
+  return res.data;
+};
+
+export const enrollInCourse = async (courseId) => {
+  const res = await apiClient.post('/api/enrollments', { courseId });
+  return res.data;
+};
+
+export const checkEnrollmentStatus = async (courseId) => {
+  const res = await apiClient.get(`/api/enrollments/${courseId}`);
+  return res.data;
+};
+
+export const getMyEnrolledCourses = async () => {
+  const response = await apiClient.get('/api/enrollments/my-courses');
+  return response.data; // You will get an array of enrolled courses
+};
+
+export const updateUserProfile = async (profileData) => {
+  const token = useAuthStore.getState().token;
+  const formData = new FormData();
+
+  Object.entries(profileData).forEach(([key, value]) => {
+    if (value) {
+      if (key === 'avatar' && typeof value === 'object') {
+        console.log('📦 Avatar to upload:', value);
+        formData.append('avatar', {
+          uri: value.uri,
+          name: value.fileName,
+          type: value.type,
+        });
+      } else {
+        formData.append(key, value);
+      }
+    }
+  });
+
+  try {
+    const res = await axios.put(
+      'https://wealthwise-api.onrender.com/api/auth/profile',
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return res.data;
+  } catch (error) {
+    console.error('❌ Upload failed:', error.message, error.config, error.response);
+    throw error;
+  }
+};
+
+// src/api/auth.api.js
+
+
+
+export const submitQuizResult = async (quizId, answers) => {
+  const token = await AsyncStorage.getItem('token');
+  const response = await apiClient.post(
+    `/api/quizzes/${quizId}/submit`,
+    { answers },
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+  return response.data;
+};
+
+export const fetchQuizByCourse = async (courseId) => {
+  const token = await AsyncStorage.getItem('token');
+
+  const res = await apiClient.post(
+    '/quiz/by-course',
+    { courseId },
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+
+  return res.data;
 };

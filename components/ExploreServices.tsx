@@ -30,7 +30,7 @@ const services = [
     image: require('../assets/brain.png'),
     bgColor: 'bg-yellow-100',
     textColor: 'text-yellow-600',
-    route: 'Quize',
+    route: 'KnowledgeBaseScreen',
   },
   {
     id: 4,

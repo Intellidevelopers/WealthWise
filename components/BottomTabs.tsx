@@ -8,6 +8,7 @@ import MyCoursesScreen from '../screens/Home/MyCoursesScreen';
 import AccountScreen from '../screens/Home/AccountScreen';
 import { colors } from './colors';
 import Chats from '../screens/Home/Chats';
+import { useBottomTabBarBadgeStore } from '../store/tabBadge.store';
 
 const Tab = createBottomTabNavigator();
 
@@ -47,7 +48,17 @@ const BottomTabs = () => {
         <Tab.Screen name="Home" component={HomeScreen} />
         <Tab.Screen name="Practice" component={ExploreScreen} />
         <Tab.Screen name="My Courses" component={MyCoursesScreen} />
-        <Tab.Screen name="Chats" component={Chats} />
+        <Tab.Screen
+          name="Chats"
+          component={Chats}
+          options={{
+            tabBarBadge: useBottomTabBarBadgeStore((state) => {
+              const count = state.badges['Messages'];
+              return count > 0 ? count : undefined;
+            }),
+            tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-ellipses" size={size} color={color} />,
+          }}
+        />
         <Tab.Screen name="Account" component={AccountScreen} />
       </Tab.Navigator>
   );

@@ -14,6 +14,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types'; // Make sure this points to your navigation types
 import { useNavigation } from '@react-navigation/native';
 import * as Localization from 'expo-localization';
+import moment from 'moment';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Courses'>;
 
@@ -156,7 +157,7 @@ const AllCourses = () => {
         </View>
         <View className="flex-row items-center">
           <Ionicons name="time" size={16} color="#fbbf24" />
-          <Text className="text-xs text-gray-500 ml-1">{item.createdAt ?? 4.5}</Text>
+          <Text className="text-xs text-gray-500 ml-1">{moment(item.createdAt).format('MMMM D, YYYY')}</Text>
         </View>
       </View>
     </TouchableOpacity>
