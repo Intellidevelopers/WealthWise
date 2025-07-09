@@ -1,76 +1,78 @@
 import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  ScrollView,
-  ImageBackground,
-  TouchableOpacity,
-  ActivityIndicator,
-  Image,
-  StyleSheet
+  View, Text, ScrollView, ImageBackground, TouchableOpacity,
+  ActivityIndicator, Image, StyleSheet
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons, AntDesign } from '@expo/vector-icons';
+import { Ionicons, AntDesign, Feather } from '@expo/vector-icons';
 import { Video, ResizeMode } from 'expo-av';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import CourseHeader from '../components/CourseHeader';
 import { colors } from '../components/colors';
-import { createConversation, getUserById, enrollInCourse, checkEnrollmentStatus } from '../api/auth.api';
+import {
+  createConversation, getUserById, enrollInCourse,
+  checkEnrollmentStatus, getLessonsByCourse
+} from '../api/auth.api';
 import { RootStackParamList } from '../types';
 import moment from 'moment';
 
 type CourseDetailsRouteProp = RouteProp<RootStackParamList, 'CourseDetails'>;
 
+type Lesson = {
+  _id: string;
+  title: string;
+  description: string;
+  duration: string;
+  video: string;
+  course: string;
+  createdAt: string;
+};
+
 const CourseDetails = () => {
-  const [tab, setTab] = useState<'Author' | 'Description'>('Author');
+  const [tab, setTab] = useState<'Lessons' | 'Author' | 'Description'>('Lessons');
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false); // For enroll/chat/video
+  const [isScreenLoading, setIsScreenLoading] = useState(true); // ✅ New global screen loader
   const [instructor, setInstructor] = useState<any>(null);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showEnrollModal, setShowEnrollModal] = useState(false);
-
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [playingLesson, setPlayingLesson] = useState<Lesson | null>(null);
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<CourseDetailsRouteProp>();
   const { course } = route.params;
 
-  // 🛠 Safely extract instructor ID
   const getInstructorId = (instructor: string | { _id: string }) =>
     typeof instructor === 'string' ? instructor : instructor?._id;
 
   useEffect(() => {
-    const loadInstructor = async () => {
+    const loadInitialData = async () => {
+      setIsScreenLoading(true);
       try {
         const instructorId = getInstructorId(course.instructor);
-        if (!instructorId) return;
-
-        const data = await getUserById(instructorId);
-        setInstructor(data);
-      } catch (err) {
-        console.error('Failed to load instructor:', err);
-      }
-    };
-
-    loadInstructor();
-  }, []);
-
-  useEffect(() => {
-    const checkEnrollment = async () => {
-      try {
-        const res = await checkEnrollmentStatus(course._id);
-        if (res?.enrollment?.paid) {
-          setIsEnrolled(true);
+        if (instructorId) {
+          const data = await getUserById(instructorId);
+          setInstructor(data);
         }
-      } catch (err) {
-        console.log('Not enrolled or error checking status:', err);
+
+        const res = await checkEnrollmentStatus(course._id);
+        if (res?.enrollment?.paid) setIsEnrolled(true);
+
+        const lessonData = await getLessonsByCourse(course._id);
+        setLessons(lessonData);
+      } catch (error) {
+        console.error('Error loading course details:', error);
+      } finally {
+        setIsScreenLoading(false);
       }
     };
 
-    checkEnrollment();
+    loadInitialData();
   }, []);
 
   const handleStartChat = async () => {
@@ -99,27 +101,48 @@ const CourseDetails = () => {
     }
   };
 
+  const activeVideoUri = playingLesson?.video || course.video;
+
+  // ✅ Full screen loader
+  if (isScreenLoading) {
+    return (
+      <View className="flex-1 justify-center items-center bg-white">
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
   return (
     <View className="flex-1 bg-gray-100">
       <CourseHeader />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
-        {/* Video / Thumbnail */}
         <View className="mx-4 rounded-2xl overflow-hidden" style={{ height: 240 }}>
-          {isVideoPlaying ? (
-            <Video
-              source={{ uri: course.video || 'https://www.w3schools.com/html/mov_bbb.mp4' }}
-              useNativeControls
-              resizeMode={ResizeMode.COVER}
-              shouldPlay
-              onLoadStart={() => setIsLoading(true)}
-              onReadyForDisplay={() => setIsLoading(false)}
-              onError={(e) => {
-                console.error('Video error:', e);
-                setIsLoading(false);
-              }}
-              style={{ width: '100%', height: '100%' }}
-            />
+          {isEnrolled ? (
+            <>
+              <Video
+                source={{ uri: activeVideoUri || '' }}
+                useNativeControls
+                resizeMode={ResizeMode.COVER}
+                shouldPlay
+                onLoadStart={() => setIsLoading(true)}
+                onReadyForDisplay={() => setIsLoading(false)}
+                onError={(e) => {
+                  console.error('Video error:', e);
+                  setIsLoading(false);
+                }}
+                style={{ width: '100%', height: '100%' }}
+              />
+
+              {playingLesson && (
+                <TouchableOpacity
+                  onPress={() => setPlayingLesson(null)}
+                  className="absolute top-2 right-2 bg-black bg-opacity-50 px-3 py-1 rounded-full z-10"
+                >
+                  <Text className="text-white text-xs font-medium">Back to Course Video</Text>
+                </TouchableOpacity>
+              )}
+            </>
           ) : (
             <ImageBackground
               source={{ uri: course.thumbnail }}
@@ -129,28 +152,15 @@ const CourseDetails = () => {
               <LinearGradient colors={['transparent', 'rgba(0,0,0,0.3)']} className="absolute inset-0" />
               <TouchableOpacity
                 className="absolute inset-0 justify-center items-center"
-                onPress={() => {
-                  if (isEnrolled) {
-                    setIsVideoPlaying(true);
-                  } else {
-                    setShowEnrollModal(true);
-                  }
-                }}
-
+                onPress={() => setShowEnrollModal(true)}
               >
                 <View className="w-14 h-14 rounded-full bg-purple-600 bg-opacity-60 justify-center items-center">
                   <Ionicons name="play" size={30} color="#FFF" />
                 </View>
-
-                {!isEnrolled && (
-                  <Text className="text-white mt-2 text-sm font-semibold">
-                    Enroll to watch
-                  </Text>
-                )}
+                <Text className="text-white mt-2 text-sm font-semibold">Enroll to watch</Text>
               </TouchableOpacity>
             </ImageBackground>
           )}
-
           {isLoading && (
             <View className="absolute inset-0 justify-center items-center bg-black bg-opacity-30">
               <ActivityIndicator size="large" color="#fff" />
@@ -158,29 +168,27 @@ const CourseDetails = () => {
           )}
         </View>
 
-        {/* Course Info */}
-        <View className="flex-row justify-between px-4 mt-6">
+        <View className="flex-row flex-1 justify-between px-4 mt-6">
           <View>
-            <Text className="text-2xl text-gray-900 font-semibold">{course.title}</Text>
+            <Text className="text-lg text-gray-900 font-bold">{course.title}</Text>
+            <View className="flex-row items-center gap-2">
+              <Feather name="clock" size={18} color="black" />
+              <Text className="text-md font-bold text-purple-500">
+                {moment(course.createdAt).format('MMMM D, YYYY')}
+              </Text>
+            </View>
             <Text className="text-lg text-gray-600 mt-1">Duration: {course.duration}</Text>
-          </View>
-          <View className="flex-row items-center gap-2">
-            <AntDesign name="clockcircle" size={18} color="black" />
-            <Text className="text-lg font-bold text-purple-500">
-              {moment(course.createdAt).format('MMMM D, YYYY')}
-            </Text>
           </View>
         </View>
 
-        {/* Tabs */}
-        <View className="flex-row mt-6 mx-4 mb-2 border-b border-gray-300">
-          {['Author', 'Description'].map((t) => (
-            <TouchableOpacity key={t} onPress={() => setTab(t as any)} className="mr-6">
+        <View className="flex-row mt-6 mb-2 border-b border-gray-300">
+          {['Lessons', 'Author', 'Description'].map((t) => (
+            <TouchableOpacity key={t} onPress={() => setTab(t as any)}>
               <Text
                 className={`text-xl font-semibold ${
                   tab === t ? 'text-purple-600 border-b-2 border-purple-600' : 'text-gray-400'
                 }`}
-                style={{ width: 140, textAlign: 'center' }}
+                style={{ width: 120, textAlign: 'center' }}
               >
                 {t}
               </Text>
@@ -188,11 +196,42 @@ const CourseDetails = () => {
           ))}
         </View>
 
-        {/* Tab Content */}
+        {tab === 'Lessons' && (
+          <View className="px-4 pt-4">
+            {lessons.length === 0 ? (
+              <Text className="text-gray-500">No lessons available.</Text>
+            ) : (
+              lessons.map((lesson) => (
+                <View key={lesson._id} className="flex-row items-start gap-2 bg-white p-4 rounded-lg mb-4">
+                  {isEnrolled ? (
+                    <TouchableOpacity
+                      onPress={() => setPlayingLesson(lesson)}
+                      className="w-12 h-12 bg-purple-600 rounded-full justify-center items-center"
+                    >
+                      <Ionicons name="play" size={20} color="#fff" />
+                    </TouchableOpacity>
+                  ) : (
+                    <View className="w-12 h-12 bg-gray-100 rounded-full justify-center items-center">
+                      <Ionicons name="lock-closed" size={20} color="gray" />
+                    </View>
+                  )}
+
+                  <View className="flex-1">
+                    <Text className="text-lg font-bold text-gray-800">{lesson.title}</Text>
+                    <Text className="text-sm text-gray-500 mt-1">{lesson.description}</Text>
+                  </View>
+
+                  <Text className="text-sm text-purple-500 font-bold ml-auto">{lesson.duration}</Text>
+                </View>
+              ))
+            )}
+          </View>
+        )}
+
         {tab === 'Author' ? (
           instructor ? (
             <View className="px-4 pt-4">
-              <View className="bg-purple-100 p-4 rounded-lg">
+              <View className="bg-gray-200 p-4 rounded-lg">
                 <View className="flex-row items-start">
                   <Image
                     source={{ uri: instructor.avatar || 'https://i.pravatar.cc/150?u=fallback' }}
@@ -212,12 +251,10 @@ const CourseDetails = () => {
 
               <View className="mt-4 bg-white rounded-2xl p-5">
                 <Text className="text-xl font-semibold text-gray-900 mb-2">Instructor Details</Text>
-
                 <Text className="text-sm text-gray-500">Specialization</Text>
                 <Text className="text-base text-gray-800 mt-1 mb-3">
                   {instructor.specialization || 'N/A'}
                 </Text>
-
                 <Text className="text-sm text-gray-500">Bio</Text>
                 <Text className="text-base text-gray-800 mt-1">
                   {instructor.bio || 'No bio available'}
@@ -227,11 +264,11 @@ const CourseDetails = () => {
           ) : (
             <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 30 }} />
           )
-        ) : (
-          <Text className="px-4 text-lg text-gray-700 leading-6">
+        ) : tab === 'Description' ? (
+          <Text style={{ lineHeight: 25 }} className="px-4 mt-6 text-md text-gray-500 leading-6">
             {course.description || 'No description available.'}
           </Text>
-        )}
+        ) : null}
       </ScrollView>
 
       {/* Footer */}
@@ -283,7 +320,7 @@ const CourseDetails = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Enrollment Success Modal */}
+      {/* Modals */}
       {showSuccessModal && (
         <View style={styles.overlay}>
           <View className="bg-white p-6 rounded-2xl w-3/4 items-center">
@@ -301,33 +338,32 @@ const CourseDetails = () => {
         </View>
       )}
 
-{showEnrollModal && (
-  <View style={styles.overlay}>
-    <View style={styles.modal}>
-      <Ionicons name="lock-closed" size={50} color="#a855f7" />
-      <Text style={styles.title}>
-        Enroll in this course to access the video content.
-      </Text>
-      <TouchableOpacity onPress={() => setShowEnrollModal(false)} style={styles.button}>
-        <Text style={styles.buttonText}>Okay</Text>
-      </TouchableOpacity>
-    </View>
-  </View>
-)}
-
+      {showEnrollModal && (
+        <View style={styles.overlay}>
+          <View style={styles.modal}>
+            <Ionicons name="lock-closed" size={50} color="#a855f7" />
+            <Text style={styles.title}>
+              Enroll in this course to access the video content.
+            </Text>
+            <TouchableOpacity onPress={() => setShowEnrollModal(false)} style={styles.button}>
+              <Text style={styles.buttonText}>Okay</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </View>
   );
 };
 
 export default CourseDetails;
+
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1000,
-    // You can make it semi-transparent if you want a backdrop effect
-    backgroundColor: 'rgba(0, 0, 0, 0.53)', // Fully transparent
+    backgroundColor: 'rgba(0, 0, 0, 0.53)',
   },
   modal: {
     width: '80%',

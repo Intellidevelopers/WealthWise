@@ -100,7 +100,7 @@ const ExploreServices = () => {
               <View className="flex-row items-center space-x-3 gap-2">
                 <Image source={require('../assets/avatar.png')} className="w-12 h-12 rounded-full" />
                 <View>
-                  <Text className="text-lg font-bold text-gray-800">Programming Enthusiasts</Text>
+                  <Text numberOfLines={1} className="text-md font-bold text-gray-800">Programming Enthusiasts</Text>
                   <Text className="text-sm text-gray-500">You joined this community</Text>
                 </View>
               </View>

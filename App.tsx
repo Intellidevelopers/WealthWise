@@ -45,6 +45,8 @@ import NetworkConnectivity from './screens/NetworkConnectivity';
 import AllCourses from './screens/AllCourses';
 import WebViewScreen from './screens/WebViewScreen';
 import UpdateProfileScreen from './screens/UpdateProfileScreen';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { View, Text } from 'react-native';
 
 // Notifications.setNotificationHandler({
 //   handleNotification: async () => ({
@@ -70,51 +72,26 @@ export default function App() {
     Black: require('./assets/fonts/Poppins-Black.ttf'),
   });
 
-  // const notificationListener = useRef<Notifications.Subscription | null>(null);
-  // const responseListener = useRef<Notifications.Subscription | null>(null);
-
-// useEffect(() => {
-//   let isMounted = true;
-
-//   const setupPushNotifications = async () => {
-//     try {
-//       const token = await registerForPushNotificationsAsync();
-//       if (token && isMounted) {
-//         console.log('📲 Push token:', token);
-//         await saveExpoPushToken(token); // ✅ Send to backend
-//       }
-//     } catch (err) {
-//       console.error('Failed to register push notifications:', err);
-//     }
-//   };
-
-//   setupPushNotifications();
-
-//   notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
-//     Toast.show({
-//       type: 'info',
-//       text1: notification.request.content.title || 'Notification',
-//       text2: notification.request.content.body ?? undefined,
-//     });
-//   });
-
-//   responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
-//     console.log('🔔 User interacted with notification:', response);
-//   });
-
-//   return () => {
-//     isMounted = false;
-//     if (notificationListener.current) {
-//       Notifications.removeNotificationSubscription(notificationListener.current);
-//     }
-//     if (responseListener.current) {
-//       Notifications.removeNotificationSubscription(responseListener.current);
-//     }
-//   };
-// }, []);
+const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | null>(null);
 
 
-  if (!fontsLoaded) return null;
+useEffect(() => {
+  const checkOnboardingStatus = async () => {
+    const seen = await AsyncStorage.getItem('hasSeenOnboarding');
+    setInitialRoute(seen === 'true' ? 'Welcome' : 'Onboarding');
+  };
+  checkOnboardingStatus();
+}, []);
+if (!fontsLoaded || !initialRoute) {
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <Text>Loading...</Text>
+    </View>
+  );
+}
+
+
+
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -127,11 +104,11 @@ export default function App() {
             }}
           >
             <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Onboarding" component={OnboardingScreens} options={{ headerShown: false }} />
             <Stack.Screen name="Main" component={BottomTabs} options={{ headerShown: false }} />
             <Stack.Screen name="SubscriptionCover" component={SubscriptionCover} options={{ headerShown: false }} />
             <Stack.Screen name="EmailVerify" component={EmailVerify} options={{ headerShown: false }} />
             <Stack.Screen name="Signup" component={SignupScreen} options={{ headerShown: false }} />
-            <Stack.Screen name="Onboarding" component={OnboardingScreens} options={{ headerShown: false }} />
             <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Info" component={InfoScreen} options={{ headerShown: false }} />
             <Stack.Screen name="CourseDetails" component={CourseDetails} options={{ headerShown: false }} />

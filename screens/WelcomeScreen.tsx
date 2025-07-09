@@ -24,7 +24,7 @@ const WelcomeScreen = () => {
     ]).start();
 
     const timer = setTimeout(() => {
-      navigation.navigate('Onboarding' as never);
+      navigation.navigate('Login' as never);
     }, 4000);
     return () => clearTimeout(timer);
   }, [navigation, opacity, translateY]);

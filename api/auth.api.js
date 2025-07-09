@@ -192,3 +192,16 @@ export const fetchQuizByCourse = async (courseId) => {
 
   return res.data;
 };
+
+export const getLessonsByCourse = async (courseId) => {
+  const token = await AsyncStorage.getItem('token');
+  const response = await axios.get(
+    `https://wealthwise-api.onrender.com/api/lessons/${courseId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+  return response.data.lessons;
+};

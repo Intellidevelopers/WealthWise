@@ -26,6 +26,7 @@ type Course = {
   createdAt?: string;
   updatedAt?: string;
   lessons?: Array<{
+    id: string;
     _id: string;
     title: string;
     duration: string;
@@ -33,9 +34,12 @@ type Course = {
     watched?: boolean;
   }>;
   instructor: {
+    _id: string;
     firstName: string;
     lastName: string;
+   email: string;
   };
+  description: string;
 };
 
 const CategoryPage = () => {
@@ -70,26 +74,30 @@ const CategoryPage = () => {
     <TouchableOpacity
       className="bg-white rounded-xl p-4 flex-row items-center justify-between mb-4"
       onPress={() =>
-        navigation.navigate('CourseDetails', {
-          course: {
-            ...item,
-            id: item.id ?? item._id,
-            createdAt: item.createdAt ?? '',
-            updatedAt: item.updatedAt ?? '',
-            lessons: item.lessons?.map((lesson) => ({
-              ...lesson,
-              id: (lesson as any).id ?? lesson._id,
-            })),
-            description: (item as any).description ?? '', // Ensure description is included
-            instructor: {
-              _id: (item.instructor as any)._id ?? '',
-              firstName: item.instructor.firstName,
-              lastName: item.instructor.lastName,
-              email: (item.instructor as any).email ?? '',
-            },
-          },
-        })
-      }
+  navigation.navigate('CourseDetails', {
+    course: {
+      ...item,
+      id: item.id ?? item._id,
+      createdAt: item.createdAt ?? '',
+      updatedAt: item.updatedAt ?? '',
+      lessons: item.lessons?.map((lesson) => ({
+        ...lesson,
+        id: lesson.id ?? lesson._id,
+      })),
+      description: item.description ?? '',
+      instructor: {
+        _id: item.instructor?._id ?? '',
+        firstName: item.instructor?.firstName ?? '',
+        lastName: item.instructor?.lastName ?? '',
+        email: item.instructor?.email ?? '',
+      },
+      thumbnail: item.thumbnail,
+    },
+    courseId: item._id ?? item.id,
+    isPaid: item.price === 0 ? false : true,
+  })
+}
+
     >
       <View className="flex-1">
         <View
@@ -129,7 +137,7 @@ const CategoryPage = () => {
       <Text className="text-3xl font-bold mb-4">{categoryTitle}</Text>
 
       {/* Search Bar */}
-      <View className="flex-row items-center bg-white px-3 py-3 rounded-xl mb-6">
+      <View className="flex-row items-center bg-white px-3 h-14 rounded-xl mb-6">
         <TextInput
           placeholder="Search Course"
           placeholderTextColor="#aaa"

@@ -78,7 +78,7 @@ const AllCategories = () => {
       <Text className="text-3xl font-bold mb-4">All Categories</Text>
 
       {/* Search Bar */}
-      <View className="flex-row items-center bg-white px-3 py-3 rounded-xl mb-6">
+      <View className="flex-row items-center bg-white px-3 h-14 rounded-xl mb-6">
         <TextInput
           placeholder="Search Category"
           placeholderTextColor="#aaa"

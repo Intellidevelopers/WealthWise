@@ -110,29 +110,29 @@ const filteredCourses = courses
           ) : (
             filteredCourses.map(course => (
               <TouchableOpacity
-  onPress={() =>
-    navigation.navigate('CourseDetails', {
-      course: {
-        ...course,
-        instructor: course.instructor, // pass the full instructor object
-        id: course.id ?? course._id,
-        price: course.price ?? 0,
-        createdAt: course.createdAt ?? '',
-        updatedAt: course.updatedAt ?? '',
-        lessons: course.lessons
-          ? course.lessons.map((lesson) => ({
-              ...lesson,
-              id: (lesson as any).id ?? lesson._id,
-            }))
-          : undefined,
-      },
-      courseId: course.id ?? course._id,
-      isPaid: !!course.price && course.price > 0,
-    })
-  }
-  key={course._id}
-  className="bg-gray-100 rounded-xl flex-row mb-4 p-3"
->
+                onPress={() =>
+                  navigation.navigate('CourseDetails', {
+                    course: {
+                      ...course,
+                      instructor: course.instructor, // pass the full instructor object
+                      id: course.id ?? course._id,
+                      price: course.price ?? 0,
+                      createdAt: course.createdAt ?? '',
+                      updatedAt: course.updatedAt ?? '',
+                      lessons: course.lessons
+                        ? course.lessons.map((lesson) => ({
+                            ...lesson,
+                            id: (lesson as any).id ?? lesson._id,
+                          }))
+                        : undefined,
+                    },
+                    courseId: course.id ?? course._id,
+                    isPaid: !!course.price && course.price > 0,
+                  })
+                }
+                key={course._id}
+                className="bg-gray-100 rounded-xl flex-row mb-4 p-3"
+              >
 
                 <Image
                   source={{ uri: course.thumbnail || 'https://via.placeholder.com/150' }}
@@ -140,7 +140,7 @@ const filteredCourses = courses
                   resizeMode="cover"
                 />
                 <View className="flex-1 ml-3">
-                  <Text className="font-semibold text-xl">{course.title}</Text>
+                  <Text className="font-semibold text-lg">{course.title}</Text>
                   <View className="flex-row flex-wrap gap-1 mt-1 items-center">
                     <AntDesign name="clockcircle" color={'gray'} />
                     <Text className="text-md text-gray-600">Duration: <Text className="text-md font-semibold text-gray-600">{course.duration}</Text></Text>

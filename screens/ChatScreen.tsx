@@ -1,3 +1,4 @@
+// ChatScreen.tsx
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
@@ -10,9 +11,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  GestureResponderEvent,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialIcons';
-import { Feather } from '@expo/vector-icons';
+import { AntDesign, Feather, Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 import { jwtDecode } from 'jwt-decode';
@@ -147,11 +149,7 @@ const ChatScreen = ({ route }: any) => {
         message: newMessage,
       });
 
-      setMessages((prev) => {
-        const exists = prev.some((m) => m._id === newMessage._id);
-        return exists ? prev : [...prev, newMessage];
-      });
-
+      setMessages((prev) => [...prev, newMessage]);
       setMessageText('');
       socketRef.current.emit('stopTyping', {
         conversationId: conversationIdStr,
@@ -181,26 +179,14 @@ const ChatScreen = ({ route }: any) => {
     }, 1500);
   };
 
-  const renderMessage = (message: any) => {
-    const senderId = typeof message.sender === 'string' ? message.sender : message.sender?._id;
-    const isMe = senderId?.toString() === currentUserId?.toString();
+const initiateVoiceCall = () => {
+  (navigation as any).navigate('VoiceCall', {
+    targetUserId: participant._id,
+    callerId: currentUserId,
+    callerName: `${participant.firstName} ${participant.lastName}`,
+  });
+};
 
-    return (
-      <View
-        key={message._id}
-        style={[styles.messageRow, isMe ? styles.messageRowRight : styles.messageRowLeft]}
-      >
-        <View style={[styles.messageBubble, isMe ? styles.sent : styles.received]}>
-          <Text style={[styles.sectionTitle, { color: isMe ? '#fff' : '#333', fontSize: 10 }]}>
-            {moment(message.createdAt).format('h:mm A')}
-          </Text>
-          <Text style={{ color: isMe ? '#fff' : '#000', fontSize: 16, lineHeight: 22 }}>
-            {message.text}
-          </Text>
-        </View>
-      </View>
-    );
-  };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -211,20 +197,28 @@ const ChatScreen = ({ route }: any) => {
               <Icon name="arrow-back" size={24} color="#000" />
             </TouchableOpacity>
             <Image
-                source={
-                  participant?.avatar
-                    ? { uri: participant?.avatar }
-                    : require('../assets/images/user.png') // local fallback
-                }
-                style={styles.avatar}
-              />
-
+              source={
+                participant?.avatar
+                  ? { uri: participant?.avatar }
+                  : require('../assets/images/user.png')
+              }
+              style={styles.avatar}
+            />
             <View>
               <Text style={styles.userName}>
                 {participant?.firstName || 'Unknown'} {participant?.lastName || ''}
               </Text>
               <Text style={styles.status}>Online</Text>
             </View>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <TouchableOpacity onPress={initiateVoiceCall}>
+              <AntDesign name='phone' size={24} />
+            </TouchableOpacity>
+            <TouchableOpacity>
+              <Ionicons name='videocam-outline' size={28} />
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -239,7 +233,22 @@ const ChatScreen = ({ route }: any) => {
           ) : messages.length === 0 ? (
             <Text style={{ textAlign: 'center', marginTop: 40, color: '#666' }}>No messages yet</Text>
           ) : (
-            messages.map(renderMessage)
+            messages.map((message) => {
+              const isMe = message.sender?._id === currentUserId;
+              return (
+                <View
+                  key={message._id}
+                  style={[
+                    styles.messageRow,
+                    isMe ? styles.messageRowRight : styles.messageRowLeft,
+                  ]}
+                >
+                  <View style={[styles.messageBubble, isMe ? styles.sent : styles.received]}>
+                    <Text style={{ color: isMe ? '#fff' : '#000' }}>{message.text}</Text>
+                  </View>
+                </View>
+              );
+            })
           )}
 
           {isParticipantTyping && (
@@ -249,7 +258,6 @@ const ChatScreen = ({ route }: any) => {
           )}
         </ScrollView>
 
-        {/* Input */}
         <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
@@ -274,34 +282,30 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5EA',
+    backgroundColor: '#fff',
     paddingTop: 50,
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center' },
   avatar: { width: 40, height: 40, borderRadius: 20, marginRight: 10 },
-  userName: { fontSize: 18, color: '#000', fontWeight: '700' },
-  status: { fontSize: 13, color: '#8E8E93' },
+  userName: { fontSize: 18, fontWeight: '700', color: '#000' },
+  status: { fontSize: 13, color: '#888' },
   chatContainer: { flex: 1 },
   chatContent: { padding: 16, paddingBottom: 24 },
-  messageRow: { flexDirection: 'row', marginVertical: 6, paddingHorizontal: 10, width: '100%' },
-  messageRowLeft: { justifyContent: 'flex-start' },
-  messageRowRight: { justifyContent: 'flex-end' },
+  messageRow: { marginVertical: 6, width: '100%' },
+  messageRowLeft: { alignItems: 'flex-start' },
+  messageRowRight: { alignItems: 'flex-end' },
   messageBubble: {
     borderRadius: 18,
-    padding: 16,
-    marginBottom: 12,
+    padding: 14,
     maxWidth: '80%',
   },
-  sent: { backgroundColor: colors.primary, borderBottomRightRadius: 4 },
-  received: { backgroundColor: '#E5E5EA', borderBottomLeftRadius: 4 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#000', marginBottom: 8 },
+  sent: { backgroundColor: colors.primary },
+  received: { backgroundColor: '#E5E5EA' },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#fff',
     borderTopWidth: 1,
     borderTopColor: '#E5E5EA',
     paddingBottom: Platform.OS === 'ios' ? 25 : 15,

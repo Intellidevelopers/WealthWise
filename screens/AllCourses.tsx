@@ -101,22 +101,25 @@ const AllCourses = () => {
     <TouchableOpacity
       className="bg-white rounded-xl p-4 w-full mb-4"
       onPress={() =>
-          navigation.navigate('CourseDetails', {
-            course: {
-              ...item,
-              id: item.id ?? item._id,
-              price: item.price ?? 0,
-              createdAt: item.createdAt ?? '',
-              updatedAt: item.updatedAt ?? '',
-              lessons: item.lessons
-                ? item.lessons.map((lesson) => ({
-                    ...lesson,
-                    id: (lesson as any).id ?? lesson._id,
-                  }))
-                : undefined,
-            },
-          })
-        }
+  navigation.navigate('CourseDetails', {
+    course: {
+      ...item,
+      id: item.id ?? item._id,
+      price: item.price ?? 0,
+      createdAt: item.createdAt ?? '',
+      updatedAt: item.updatedAt ?? '',
+      lessons: item.lessons
+        ? item.lessons.map((lesson) => ({
+            ...lesson,
+            id: (lesson as any).id ?? lesson._id,
+          }))
+        : undefined,
+    },
+    courseId: item._id,
+    isPaid: (item.price ?? 0) > 0, // or however you determine if the course is paid
+  })
+}
+
     >
       <View className="relative">
         <Image
@@ -176,7 +179,7 @@ const AllCourses = () => {
       <Text className="text-3xl font-bold mb-4">Popular Courses</Text>
 
       {/* Search Bar */}
-      <View className="flex-row items-center bg-white px-3 py-3 rounded-xl mb-6">
+      <View className="flex-row items-center bg-white px-3 h-14 rounded-xl mb-6">
         <TextInput
           placeholder="Search Course"
           placeholderTextColor="#aaa"
