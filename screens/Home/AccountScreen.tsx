@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  Switch,
 } from 'react-native';
 import {
   Ionicons,
@@ -15,7 +16,7 @@ import {
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import HeaderComponent from '../../components/HeaderComponent';
-import { fetchUserProfile } from '../../api/auth.api';
+import { deleteAccount, fetchUserProfile } from '../../api/auth.api';
 import { colors } from '../../components/colors';
 
 interface UserProfile {
@@ -25,6 +26,7 @@ interface UserProfile {
   avatar: string;
 }
 
+// ✅ Row now supports a rightElement (Switch, Button, etc.)
 const Row = ({
   icon,
   label,
@@ -32,6 +34,7 @@ const Row = ({
   onPress,
   danger = false,
   highlight = false,
+  rightElement,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -39,10 +42,12 @@ const Row = ({
   onPress?: () => void;
   danger?: boolean;
   highlight?: boolean;
+  rightElement?: React.ReactNode;
 }) => (
   <TouchableOpacity
     activeOpacity={0.8}
     onPress={onPress}
+    disabled={!onPress && !!rightElement} // prevent press when using a Switch
     className={`flex-row items-center px-4 py-6 ${
       highlight ? 'bg-purple-600' : 'bg-white'
     } ${danger ? '' : 'border-b border-gray-200'}`}
@@ -59,27 +64,48 @@ const Row = ({
     >
       {label}
     </Text>
-    {value && <Text className="text-gray-500 mr-2">{value}</Text>}
-    {!highlight && (
-      <Ionicons
-        name="chevron-forward"
-        size={18}
-        color={highlight ? '#fff' : colors.primary}
-      />
+
+    {/* ✅ Render right element if provided (e.g. Switch) */}
+    {rightElement ? (
+      rightElement
+    ) : (
+      <>
+        {value && <Text className="text-gray-500 mr-2">{value}</Text>}
+        {!highlight && (
+          <Ionicons
+            name="chevron-forward"
+            size={18}
+            color={highlight ? '#fff' : colors.primary}
+          />
+        )}
+      </>
     )}
   </TouchableOpacity>
 );
 
 const AccountScreen = () => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const navigation = useNavigation();
 
+  // ✅ Load notification preference
+  useEffect(() => {
+    (async () => {
+      try {
+        const stored = await AsyncStorage.getItem('notificationsEnabled');
+        if (stored !== null) setNotificationsEnabled(JSON.parse(stored));
+      } catch (err) {
+        console.error('Failed to load notification setting:', err);
+      }
+    })();
+  }, []);
+
+  // ✅ Fetch user profile
   useFocusEffect(
     useCallback(() => {
       const loadProfile = async () => {
         try {
           const user = await fetchUserProfile();
-          console.log('Fetched Profile:', user);
           setProfile({
             firstName: user.firstName || '',
             lastName: user.lastName || '',
@@ -95,30 +121,79 @@ const AccountScreen = () => {
     }, [])
   );
 
-const confirmLogout = () => {
-  Alert.alert(
-    'Logout',
-    'Are you sure you want to log out?',
-    [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Logout',
-        onPress: async () => {
-          try {
-            await AsyncStorage.removeItem('token');
-            navigation.navigate('Login' as never);
-          } catch (err) {
-            console.error('Logout failed:', err);
-            Alert.alert('Error', 'Failed to log out. Please try again.');
-          }
-        },
-        style: 'destructive',
-      },
-    ],
-    { cancelable: true }
-  );
-};
+  // ✅ Toggle notifications
+  const toggleNotifications = async (value: boolean) => {
+    setNotificationsEnabled(value);
+    try {
+      await AsyncStorage.setItem('notificationsEnabled', JSON.stringify(value));
+    } catch (err) {
+      console.error('Failed to save notification setting:', err);
+    }
+  };
 
+  // ✅ Logout
+  const confirmLogout = () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to log out?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Logout',
+          onPress: async () => {
+            try {
+              await AsyncStorage.removeItem('auth-storage');
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'Login' as never }],
+              });
+            } catch (err) {
+              console.error('Logout failed:', err);
+              Alert.alert('Error', 'Failed to log out. Please try again.');
+            }
+          },
+          style: 'destructive',
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
+  // ✅ Delete account
+  const confirmDelete = () => {
+    Alert.alert(
+      'Delete Account',
+      'This action is permanent. Do you really want to delete your account?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          onPress: async () => {
+            try {
+              await deleteAccount();
+              await AsyncStorage.removeItem('auth-storage');
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'Login' as never }],
+              });
+              Alert.alert(
+                'Account Deleted',
+                'Your account has been removed successfully.'
+              );
+            } catch (err: any) {
+              Alert.alert(
+                'Error',
+                err.response?.data?.message ||
+                  'Failed to delete account. Please try again.'
+              );
+            }
+          },
+          style: 'destructive',
+        },
+      ],
+      { cancelable: true }
+    );
+  };
 
   if (!profile) {
     return (
@@ -132,9 +207,15 @@ const confirmLogout = () => {
     <View className="flex-1 bg-gray-100">
       <HeaderComponent title="My Profile" />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 16 }}>
-        {/* Avatar + Name + Email */}
-        <View className="items-center mb-6 bg-white" style={{ paddingVertical: 20 }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingVertical: 16 }}
+      >
+        {/* Avatar + Info */}
+        <View
+          className="items-center mb-6 bg-white"
+          style={{ paddingVertical: 20 }}
+        >
           <View className="relative">
             {profile.avatar ? (
               <Image
@@ -150,12 +231,6 @@ const confirmLogout = () => {
                 </Text>
               </View>
             )}
-            <TouchableOpacity
-              onPress={() => navigation.navigate('UpdateProfile' as never)}
-              className="absolute -bottom-1 -right-1 bg-blue-600 p-2 rounded-full"
-            >
-              <Feather name="edit-2" size={14} color="#fff" />
-            </TouchableOpacity>
           </View>
 
           <Text className="mt-3 text-2xl font-bold text-gray-800">
@@ -165,12 +240,41 @@ const confirmLogout = () => {
         </View>
 
         {/* Settings Rows */}
-        <Row icon={<Ionicons name="flag-outline" size={18} color="#4b5563" />} label="Country" />
-        <Row icon={<Ionicons name="book-outline" size={18} color="#4b5563" />} label="Learning Language" value="English" />
-        <Row icon={<Ionicons name="notifications-outline" size={18} color="#4b5563" />} label="Notifications" />
-        <Row icon={<Ionicons name="document-text-outline" size={18} color="#4b5563" />} label="Terms of Service" />
-        <Row icon={<MaterialCommunityIcons name="shield-lock-outline" size={18} color="#4b5563" />} label="Privacy Policy" />
-        <Row icon={<Ionicons name="help-circle-outline" size={18} color="#4b5563" />} label="Help" />
+        <Row
+          icon={<Ionicons name="person-outline" size={18} color="#4b5563" />}
+          label="Edit Profile"
+          onPress={() => navigation.navigate('UpdateProfile' as never)}
+        />
+
+        {/* ✅ Notifications with Switch */}
+        <Row
+          icon={<Ionicons name="notifications-outline" size={18} color="#4b5563" />}
+          label="Notifications"
+          rightElement={
+            <Switch
+              value={notificationsEnabled}
+              onValueChange={toggleNotifications}
+              thumbColor={notificationsEnabled ? colors.primary : '#f4f3f4'}
+              trackColor={{ false: '#767577', true: '#c4b5fd' }}
+            />
+          }
+        />
+
+        <Row
+          icon={<Ionicons name="document-text-outline" size={18} color="#4b5563" />}
+          label="Terms of Service"
+          onPress={() => navigation.navigate('Terms' as never)}
+        />
+        <Row
+          icon={<MaterialCommunityIcons name="shield-lock-outline" size={18} color="#4b5563" />}
+          label="Privacy Policy"
+          onPress={() => navigation.navigate('Privacy' as never)}
+        />
+        <Row
+          icon={<Ionicons name="help-circle-outline" size={18} color="#4b5563" />}
+          label="Help"
+          onPress={() => navigation.navigate('Help' as never)}
+        />
 
         {/* Highlight Row */}
         <Row
@@ -180,18 +284,18 @@ const confirmLogout = () => {
           onPress={() => {}}
         />
 
-        {/* Logout and Delete */}
+        <Row
+          icon={<Feather name="trash-2" size={18} color="#ef4444" />}
+          label="Delete Account"
+          danger
+          onPress={confirmDelete}
+        />
+
         <Row
           icon={<Ionicons name="log-out-outline" size={18} color="#ef4444" />}
           label="Logout"
           danger
           onPress={confirmLogout}
-        />
-
-        <Row
-          icon={<Feather name="trash-2" size={18} color="#ef4444" />}
-          label="Delete Account"
-          danger
         />
 
         <Text className="text-center text-xs text-gray-500 mt-6">

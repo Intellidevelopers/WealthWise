@@ -12,12 +12,11 @@ const ShopLabel = () => {
 
         <View style={styles.textContainer}>
           <Text style={styles.title}>WealthWise Shop</Text>
-          <Text style={styles.description}>You can now explore our shop.</Text>
         </View>
 
-        <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Store' as never)}>
-          <Text style={styles.buttonText}>Shop</Text>
-        </TouchableOpacity>
+        <View style={styles.button}>
+          <Text style={styles.buttonText}>Coming soon</Text>
+        </View>
       </View>
     </View>
   );

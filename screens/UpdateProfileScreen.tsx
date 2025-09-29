@@ -171,8 +171,8 @@ const UpdateProfileScreen = () => {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView className="flex-1 px-5" keyboardShouldPersistTaps="handled">
           <View className="flex-row items-center justify-between pt-2 mb-12">
-            <TouchableOpacity>
-              <AntDesign name="arrowleft" size={24} />
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <AntDesign name="arrow-left" size={24} />
             </TouchableOpacity>
             <Text className="text-2xl font-semibold text-gray-800">My Account</Text>
             <View className="px-4" />

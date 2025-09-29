@@ -20,15 +20,29 @@ export const signup = async (payload) => {
 // };
 
 export const fetchUserProfile = async () => {
-  const token = useAuthStore.getState().token;
+  try {
+    // 🔑 Get persisted auth data from AsyncStorage
+    const storedData = await AsyncStorage.getItem('auth-storage');
+    if (!storedData) throw new Error('No auth data found');
 
-  const res = await axios.get('https://wealthwise-api.onrender.com/api/auth/profile', {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+    // Zustand persist saves as JSON, so parse it
+    const parsed = JSON.parse(storedData);
+    const token = parsed?.state?.token;
 
-  return res.data; // ✅ Now it returns the user directly
+    if (!token) throw new Error('No token found');
+
+    // 🔥 Fetch profile with token
+    const res = await axios.get('https://wealthwise-api-oxun.onrender.com/api/auth/profile', {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return res.data; // ✅ return user object
+  } catch (err) {
+    console.error('Failed to fetch profile:', err);
+    throw err;
+  }
 };
 
 export const fetchCourses = async () => {
@@ -51,7 +65,7 @@ export const fetchCourseByIdWithAuth = async (courseId) => {
   const token = useAuthStore.getState().token;
 
   try {
-    const response = await axios.get(`https://wealthwise-api.onrender.com/api/courses/${courseId}`, {
+    const response = await axios.get(`https://wealthwise-api-oxun.onrender.com/api/courses/${courseId}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -65,7 +79,7 @@ export const fetchCourseByIdWithAuth = async (courseId) => {
 
 export const fetchCategories = async () => {
   try {
-    const response = await axios.get('https://wealthwise-api.onrender.com/api/categories');
+    const response = await axios.get('https://wealthwise-api-oxun.onrender.com/api/categories');
     return response.data; // Returns an array of categories
   } catch (error) {
     console.error('Error fetching categories:', error);
@@ -76,7 +90,7 @@ export const fetchCategories = async () => {
 // src/api/auth.api.js
 
 export const fetchCoursesByCategory = async (categoryId) => {
-  const response = await axios.get(`https://wealthwise-api.onrender.com/api/categories/${categoryId}/courses`);
+  const response = await axios.get(`https://wealthwise-api-oxun.onrender.com/api/categories/${categoryId}/courses`);
   return response.data;
 };
 
@@ -149,7 +163,7 @@ export const updateUserProfile = async (profileData) => {
 
   try {
     const res = await axios.put(
-      'https://wealthwise-api.onrender.com/api/auth/profile',
+      'https://wealthwise-api-oxun.onrender.com/api/auth/profile',
       formData,
       {
         headers: {
@@ -196,7 +210,7 @@ export const fetchQuizByCourse = async (courseId) => {
 export const getLessonsByCourse = async (courseId) => {
   const token = await AsyncStorage.getItem('token');
   const response = await axios.get(
-    `https://wealthwise-api.onrender.com/api/lessons/${courseId}`,
+    `https://wealthwise-api-oxun.onrender.com/api/lessons/${courseId}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -204,4 +218,27 @@ export const getLessonsByCourse = async (courseId) => {
     }
   );
   return response.data.lessons;
+};
+
+export const deleteAccount = async () => {
+  try {
+    const storedData = await AsyncStorage.getItem('auth-storage');
+    if (!storedData) throw new Error('No auth data found');
+
+    const parsed = JSON.parse(storedData);
+    const token = parsed?.state?.token;
+    if (!token) throw new Error('No token found');
+
+    const res = await axios.delete(
+      'https://wealthwise-api-oxun.onrender.com/api/auth/delete-account',
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+
+    return res.data; // { message: 'Account deleted' }
+  } catch (error) {
+    console.error('❌ Delete account failed:', error.response?.data || error.message);
+    throw error;
+  }
 };

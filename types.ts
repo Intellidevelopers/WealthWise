@@ -106,4 +106,9 @@ WebViewScreen: {
     userFullName: string; // Add this
   };
   UpdateProfile: undefined;
+  AuthLoading: undefined;
+  Help: undefined;
+  Privacy: undefined;
+  Terms: undefined;
+  StudyTracker: undefined;
 };

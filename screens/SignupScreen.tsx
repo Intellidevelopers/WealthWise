@@ -31,49 +31,93 @@ const SignupScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [loading, setLoading] = useState(false);
 
-  const handleSignup = async () => {
-    setLoading(true);
-    try {
-      const payload = {
-        firstName,
-        lastName,
-        email,
-        phone,
-        password,
-        role: 'student',
-      };
+const handleSignup = async () => {
+  // ✅ Basic validations
+  if (!firstName.trim()) {
+    Toast.show({ type: 'error', text1: 'Error', text2: 'First name is required' });
+    return;
+  }
 
-      const res = await signup(payload);
+  if (!lastName.trim()) {
+    Toast.show({ type: 'error', text1: 'Error', text2: 'Last name is required' });
+    return;
+  }
 
-      if (res?.userId) {
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: res.message,
-        });
+  if (!email.trim()) {
+    Toast.show({ type: 'error', text1: 'Error', text2: 'Email is required' });
+    return;
+  }
 
-        navigation.navigate('EmailVerify', { email });
-      } else {
-        throw new Error(res?.message || 'Signup failed');
-      }
-    } catch (error) {
-      let message = 'Signup failed';
-      if (error && typeof error === 'object' && 'response' in error) {
-        const err = error as { response?: { data?: { message?: string } } };
-        message = err.response?.data?.message || message;
-      } else if (error instanceof Error) {
-        message = error.message;
-      }
+  // ✅ Email regex validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    Toast.show({ type: 'error', text1: 'Error', text2: 'Please enter a valid email' });
+    return;
+  }
 
+  if (!phone.trim()) {
+    Toast.show({ type: 'error', text1: 'Error', text2: 'Phone number is required' });
+    return;
+  }
+
+  if (!password.trim()) {
+    Toast.show({ type: 'error', text1: 'Error', text2: 'Password is required' });
+    return;
+  }
+
+  if (password.length < 6) {
+    Toast.show({ type: 'error', text1: 'Error', text2: 'Password must be at least 6 characters' });
+    return;
+  }
+
+  if (!agree) {
+    Toast.show({ type: 'error', text1: 'Error', text2: 'You must agree to the terms' });
+    return;
+  }
+
+  // ✅ Proceed only if all validations pass
+  setLoading(true);
+  try {
+    const payload = {
+      firstName,
+      lastName,
+      email,
+      phone,
+      password,
+      role: 'student',
+    };
+
+    const res = await signup(payload);
+
+    if (res?.userId) {
       Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: message,
+        type: 'success',
+        text1: 'Success',
+        text2: res.message,
       });
-    } finally {
-      setLoading(false);
+      navigation.navigate('EmailVerify', { email });
+    } else {
+      throw new Error(res?.message || 'Signup failed');
     }
-  };
+  } catch (error) {
+    let message = 'Signup failed';
+    if (error && typeof error === 'object' && 'response' in error) {
+      const err = error as { response?: { data?: { message?: string } } };
+      message = err.response?.data?.message || message;
+    } else if (error instanceof Error) {
+      message = error.message;
+    }
+
+    Toast.show({
+      type: 'error',
+      text1: 'Error',
+      text2: message,
+    });
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <KeyboardAvoidingView

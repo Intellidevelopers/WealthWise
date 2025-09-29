@@ -36,7 +36,7 @@ const Notification = () => {
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
-        const res = await axios.get('https://wealthwise-api.onrender.com/api/notifications', {
+        const res = await axios.get('https://wealthwise-api-oxun.onrender.com/api/notifications', {
           headers: { Authorization: `Bearer ${token}` },
         });
 

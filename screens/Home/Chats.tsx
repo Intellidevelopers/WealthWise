@@ -144,19 +144,34 @@ const loadData = async () => {
         <Text className="text-3xl font-bold text-gray-900">Messages</Text>
       </View>
 
-      {loading ? (
-  <View className="flex-1 justify-center items-center">
-    <ActivityIndicator size="large" color="#9333ea" />
-  </View>
-) : (
-  <FlatList
-    data={conversations}
-    keyExtractor={(item) => item._id}
-    renderItem={renderItem}
-    contentContainerStyle={{ padding: 16 }}
-    showsVerticalScrollIndicator={false}
-  />
-)}
+{loading ? (
+      <View className="flex-1 justify-center items-center">
+        <ActivityIndicator size="large" color="#9333ea" />
+      </View>
+    ) : conversations.length === 0 ? (
+      // ✅ Empty State Fallback
+      <View className="flex-1 justify-center items-center px-6">
+        <Image
+          source={require('../../assets/icons/empty.png')} // optional illustration
+          style={{ width: 120, height: 120, marginBottom: 16 }}
+          resizeMode="contain"
+        />
+        <Text className="text-lg font-semibold text-gray-700 mb-2">
+          No messages yet
+        </Text>
+        <Text className="text-sm text-gray-500 text-center">
+          When you start new conversations, they’ll appear here.
+        </Text>
+      </View>
+    ) : (
+      <FlatList
+        data={conversations}
+        keyExtractor={(item) => item._id}
+        renderItem={renderItem}
+        contentContainerStyle={{ padding: 16 }}
+        showsVerticalScrollIndicator={false}
+      />
+    )}
     </View>
   );
 };

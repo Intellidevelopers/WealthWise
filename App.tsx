@@ -47,16 +47,10 @@ import WebViewScreen from './screens/WebViewScreen';
 import UpdateProfileScreen from './screens/UpdateProfileScreen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, Text } from 'react-native';
-
-// Notifications.setNotificationHandler({
-//   handleNotification: async () => ({
-//     shouldShowAlert: true,
-//     shouldPlaySound: false,
-//     shouldSetBadge: false,
-//     shouldShowBanner: true,
-//     shouldShowList: true,
-//   }),
-// });
+import Help from './screens/Help';
+import PrivacyPolicy from './screens/PrivacyPolicy';
+import Terms from './screens/Terms';
+import StudyTracker from './screens/StudyTracker';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -134,6 +128,11 @@ if (!fontsLoaded || !initialRoute) {
             <Stack.Screen name="Courses" component={AllCourses} options={{ headerShown: false }} />
             <Stack.Screen name="WebViewScreen" component={WebViewScreen} options={{ headerShown: false }} />
             <Stack.Screen name="UpdateProfile" component={UpdateProfileScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Help" component={Help} options={{ headerShown: false }} />
+            <Stack.Screen name="Privacy" component={PrivacyPolicy} options={{ headerShown: false }} />
+            <Stack.Screen name="Terms" component={Terms} options={{ headerShown: false }} />
+            <Stack.Screen name="StudyTracker" component={StudyTracker} options={{ headerShown: false }} />
+
           </Stack.Navigator>
         </NavigationContainer>
         <Toast />

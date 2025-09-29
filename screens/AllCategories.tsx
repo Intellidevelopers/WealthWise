@@ -10,7 +10,7 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import { AntDesign } from '@expo/vector-icons';
+import { AntDesign, Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { fetchCategories } from '../api/auth.api'; // Adjust the path as needed
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -86,7 +86,7 @@ const AllCategories = () => {
           value={searchTerm}
           onChangeText={setSearchTerm}
         />
-        <AntDesign name="search1" size={20} color="#6b7280" />
+        <Feather name="search" size={20} color="#6b7280" />
       </View>
 
       {loading ? (

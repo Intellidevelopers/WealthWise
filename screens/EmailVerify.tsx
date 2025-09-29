@@ -35,7 +35,7 @@ const EmailVerify = () => {
     }
 
     try {
-      const res = await axios.post(`https://wealthwise-api.onrender.com/api/auth/verify-otp`, {
+      const res = await axios.post(`https://wealthwise-api-oxun.onrender.com/api/auth/verify-otp`, {
         email,
         otp: otpCode
       });

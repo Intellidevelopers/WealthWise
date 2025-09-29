@@ -28,7 +28,7 @@ const LoginScreen = () => {
 const handleLogin = async () => {
   setLoading(true);
   try {
-    const res = await axios.post(`https://wealthwise-api.onrender.com/api/auth/login`, {
+    const res = await axios.post(`https://wealthwise-api-oxun.onrender.com/api/auth/login`, {
       email,
       password,
       role: 'student', // ✅ include the required role here

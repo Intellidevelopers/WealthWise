@@ -96,19 +96,6 @@ const ExploreServices = () => {
             </TouchableOpacity>
           ))}
         </View>
-              <TouchableOpacity onPress={() => navigation.navigate('CommunityForumScreen')} className="flex-row items-center justify-between bg-gray-100 p-4 rounded-xl mb-3">
-              <View className="flex-row items-center space-x-3 gap-2">
-                <Image source={require('../assets/avatar.png')} className="w-12 h-12 rounded-full" />
-                <View>
-                  <Text numberOfLines={1} className="text-md font-bold text-gray-800">Programming Enthusiasts</Text>
-                  <Text className="text-sm text-gray-500">You joined this community</Text>
-                </View>
-              </View>
-              <View className=" bg-green-100 px-4 py-2 items-center flex-row gap-1 rounded-full">
-                <Text className='text-sm font-semibold text-green-800'>Joined</Text>
-                <MaterialIcons name="verified" size={16} color="green" />
-              </View>
-            </TouchableOpacity>
       </ScrollView>
     </View>
   );
