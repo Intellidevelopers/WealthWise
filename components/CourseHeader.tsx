@@ -10,11 +10,10 @@ const CourseHeader = () => {
   return (
     <View className="flex-row justify-between pt-6 mb-6 mt-10 p-4 items-center">
         <TouchableOpacity className=' rounded-full p-4 bg-white' onPress={() => navigation.goBack()}>
-        <AntDesign name="arrowleft" size={24} color="#333" />
+        <Ionicons name="arrow-back" size={24} color="#333" />
         </TouchableOpacity>
         <Text className='text-xl' style={{fontFamily: 'SemiBold'}}>Course Overview</Text>
-        <TouchableOpacity className=' rounded-full p-4 bg-white'>
-        <AntDesign name="heart" size={24} color={colors.primary} />
+        <TouchableOpacity className=' rounded-full p-6'>
         </TouchableOpacity>
     </View>
   )

@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import { AntDesign } from '@expo/vector-icons';
+import { AntDesign, Ionicons } from '@expo/vector-icons';
 import { fetchCoursesByCategory } from '../api/auth.api';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
@@ -86,11 +86,12 @@ const CategoryPage = () => {
       })),
       description: item.description ?? '',
       instructor: {
-        _id: item.instructor?._id ?? '',
-        firstName: item.instructor?.firstName ?? '',
-        lastName: item.instructor?.lastName ?? '',
-        email: item.instructor?.email ?? '',
-      },
+  _id: item.instructor?._id ?? '',
+  firstName: item.instructor?.firstName ?? 'N/A',
+  lastName: item.instructor?.lastName ?? '',
+  email: item.instructor?.email ?? '',
+},
+
       thumbnail: item.thumbnail,
     },
     courseId: item._id ?? item.id,
@@ -118,8 +119,9 @@ const CategoryPage = () => {
           Duration: {item.duration}
         </Text>
         <Text className="text-sm font-medium text-gray-500">
-          Instructor: {item.instructor.firstName} {item.instructor.lastName}
+          Instructor: {item.instructor?.firstName ?? 'N/A'} {item.instructor?.lastName ?? ''}
         </Text>
+
       </View>
       <Image
         source={{ uri: item.thumbnail }}
@@ -131,10 +133,10 @@ const CategoryPage = () => {
 
   return (
     <View className="flex-1 bg-gray-100 px-4 pt-16">
-      <TouchableOpacity onPress={() => navigation.goBack()} className="mb-4">
-        <AntDesign name="arrowleft" size={24} color="#000" />
+      <TouchableOpacity className="flex-row items-center mb-12 gap-2" onPress={() => navigation.goBack()}>
+        <Ionicons name="arrow-back" size={24} color="#000" />
+      <Text className="text-2xl font-bold">{categoryTitle}</Text>
       </TouchableOpacity>
-      <Text className="text-3xl font-bold mb-4">{categoryTitle}</Text>
 
       {/* Search Bar */}
       <View className="flex-row items-center bg-white px-3 h-14 rounded-xl mb-6">
@@ -145,7 +147,7 @@ const CategoryPage = () => {
           value={searchTerm}
           onChangeText={setSearchTerm}
         />
-        <AntDesign name="search1" size={20} color="#6b7280" />
+        <Ionicons name="search" size={20} color="#6b7280" />
       </View>
 
       {loading ? (

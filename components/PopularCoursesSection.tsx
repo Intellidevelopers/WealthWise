@@ -89,72 +89,95 @@ const PopularCoursesSection: React.FC = () => {
     setCurrencyFormatter(() => initCurrencyFormatter());
   }, []);
 
-  const CourseCard = ({ course }: { course: Course }) => {
-    return (
-      <TouchableOpacity
-        className="bg-white rounded-xl p-4 mr-4"
-        style={{ width: ITEM_WIDTH }}
-        onPress={() =>
-          navigation.navigate('CourseDetails', {
-            course: {
-              ...course,
-              id: course.id ?? course._id,
-              price: course.price ?? 0,
-              createdAt: course.createdAt ?? '',
-              updatedAt: course.updatedAt ?? '',
-              lessons: course.lessons
-                ? course.lessons.map((lesson) => ({
-                    ...lesson,
-                    id: (lesson as any).id ?? lesson._id,
-                  }))
-                : undefined,
-            },
-            courseId: course.id ?? course._id,
-            isPaid: !!course.price && course.price > 0,
-          })
-        }
-      >
-        <View className="relative">
+const CourseCard = ({ course }: { course: Course }) => {
+  return (
+    <TouchableOpacity
+      style={{
+        width: ITEM_WIDTH,
+        backgroundColor: 'white',
+        borderRadius: 12,
+        marginRight: 16,
+      }}
+      onPress={() =>
+        navigation.navigate('CourseDetails', {
+          course: { 
+            ...course, 
+            id: course.id ?? course._id, 
+            price: course.price ?? 0,
+            createdAt: course.createdAt ?? '',
+            updatedAt: course.updatedAt ?? '',
+            lessons: course.lessons
+              ? course.lessons.map(lesson => ({
+                  ...lesson,
+                  id: (lesson as any).id ?? lesson._id,
+                }))
+              : undefined,
+          },
+          courseId: course.id ?? course._id,
+          isPaid: !!course.price && course.price > 0,
+        })
+      }
+    >
+      <View className="relative">
           <Image
             source={{ uri: course.thumbnail }}
-            className="h-52 w-full rounded-xl"
+            className="h-52 w-full"
             resizeMode="cover"
+            style={{ borderTopLeftRadius: 12, borderTopRightRadius: 12 }}
           />
-          <TouchableOpacity className="absolute top-3 right-3 bg-white p-2 rounded-full shadow">
-            <Ionicons name="heart-outline" size={20} color="#9333ea" />
-          </TouchableOpacity>
+          <View className="absolute top-3 right-3 bg-white p-1 px-2 rounded-full shadow">
+            <Text style={{ fontSize: 12, color: '#000', marginLeft: 4 }}>
+              {course.instructor?.firstName}
+            </Text>
+          </View>
         </View>
 
-        <Text className="mt-3 text-lg text-gray-800" numberOfLines={2} style={{ fontFamily: 'SemiBold' }}>
+      <View style={{ padding: 12 }}>
+        <Text
+          numberOfLines={2}
+          style={{
+            fontSize: 16,
+            fontWeight: '600',
+            color: '#111',
+            marginBottom: 4,
+          }}
+        >
           {course.title}
         </Text>
 
-        {course.category?.title && (
-          <Text className="text-xs text-purple-500 mt-1" numberOfLines={1}>
-            {course.category.title}
-          </Text>
-        )}
+        <Text
+          numberOfLines={1}
+          style={{
+            fontSize: 12,
+            color: '#6b7280',
+            marginBottom: 8,
+          }}
+        >
+          {course.description}
+        </Text>
 
-        <View className="flex-row items-center justify-between mt-2">
-          <View className="flex-row items-center bg-purple-100 px-2 py-1 rounded-full">
-            <Ionicons name="time-outline" size={16} color="#9ca3af" />
-            <Text className="text-xs text-gray-500 ml-1">{course.duration}</Text>
-          </View>
-          <View className="flex-row items-center">
-            <AntDesign name="user" size={16} color={colors.primary} />
-            <Text className="text-sm font-semibold text-gray-500 ml-1">By: {course.instructor?.firstName}</Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 8,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#f3e8ff', padding: 4, borderRadius: 30, paddingHorizontal: 5 }}>
+            <Ionicons name="time-outline" size={14} color="#9ca3af" />
+            <Text style={{ fontSize: 12, color: '#6b7280', marginLeft: 4 }}>{course.duration}</Text>
           </View>
         </View>
 
-        <View className="flex-row items-center gap-2 mt-2">
-          <Ionicons name="cash" size={16} color="#9ca3af" />
-          <Text className="text-xl font-bold text-black">
-            {currencyFormatter ? currencyFormatter(course.price ?? 0) : `$${course.price ?? 0}`}
-          </Text>
-        </View>
-      </TouchableOpacity>
-    );
-  };
+        <Text style={{ fontSize: 16, fontWeight: '700', color: '#111' }}>
+          {currencyFormatter ? currencyFormatter(course.price ?? 0) : `$${course.price ?? 0}`}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
 
   return (
     <View className="mt-4 mb-4">

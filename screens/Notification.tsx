@@ -3,6 +3,8 @@ import { View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator
 import Icon from '@expo/vector-icons/MaterialIcons';
 import useAuthStore from '../store/auth.store'; // Your zustand auth store
 import axios from 'axios';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 
 type MaterialIconName = keyof typeof Icon.glyphMap;
 
@@ -32,11 +34,12 @@ const Notification = () => {
   const [activeTab, setActiveTab] = useState('All');
   const token = useAuthStore((state) => state.token);
   const userId = useAuthStore((state) => state.user?._id);
+  const navigation = useNavigation();
 
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
-        const res = await axios.get('https://wealthwise-api-oxun.onrender.com/api/notifications', {
+        const res = await axios.get('https://wealthwise-api-k2g8.onrender.com/api/notifications', {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -72,10 +75,10 @@ const Notification = () => {
       {/* Header */}
       <View className="bg-white pt-16 pb-4 px-4 shadow-sm">
         <View className="flex-row items-center justify-between mb-6">
-          <Text className="text-3xl font-bold text-gray-900">Notifications</Text>
           <TouchableOpacity>
-            <Icon name="settings" size={26} color="#6B7280" />
+            <Ionicons name="arrow-back" size={24} color="#111827" onPress={() => navigation.goBack()} />
           </TouchableOpacity>
+          <Text className="text-3xl font-bold text-gray-900">Notifications</Text>
         </View>
 
         {/* Tabs */}
@@ -139,7 +142,7 @@ const Notification = () => {
           ))
         ) : (
           <View className="mt-10 items-center flex-1 justify-center">
-            <Text className="text-gray-400 text-2xl justify-center text-center font-semibold">
+            <Text className="text-gray-400 text-xl justify-center text-center">
               No notifications available
             </Text>
           </View>

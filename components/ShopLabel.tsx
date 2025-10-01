@@ -13,10 +13,6 @@ const ShopLabel = () => {
         <View style={styles.textContainer}>
           <Text style={styles.title}>WealthWise Shop</Text>
         </View>
-
-        <View style={styles.button}>
-          <Text style={styles.buttonText}>Coming soon</Text>
-        </View>
       </View>
     </View>
   );

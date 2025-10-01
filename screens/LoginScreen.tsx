@@ -15,6 +15,7 @@ import axios from 'axios';
 import useAuthStore from '../store/auth.store';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types'; // adjust path to your type definitions
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');
@@ -28,15 +29,20 @@ const LoginScreen = () => {
 const handleLogin = async () => {
   setLoading(true);
   try {
-    const res = await axios.post(`https://wealthwise-api-oxun.onrender.com/api/auth/login`, {
+    const res = await axios.post(`https://wealthwise-api-k2g8.onrender.com/api/auth/login`, {
       email,
       password,
-      role: 'student', // ✅ include the required role here
+      role: 'student',
     });
 
     const { token, user } = res.data;
 
-    setAuthData(user, token); // Store in Zustand + AsyncStorage
+    // ✅ Save token & user to AsyncStorage
+    await AsyncStorage.setItem('token', token);
+    await AsyncStorage.setItem('user', JSON.stringify(user));
+
+    // ✅ Also update Zustand (if you’re syncing)
+    setAuthData(user, token);
 
     Toast.show({
       type: 'success',
@@ -44,7 +50,11 @@ const handleLogin = async () => {
       text2: `Welcome back, ${user.firstName}`,
     });
 
-    navigation.navigate('Main'); // or your dashboard route
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Main' }], // reset stack so user can’t go back to login
+    });
+
   } catch (error: any) {
     const msg =
       error?.response?.data?.message ||

@@ -111,4 +111,5 @@ WebViewScreen: {
   Privacy: undefined;
   Terms: undefined;
   StudyTracker: undefined;
+  Filter: undefined;
 };

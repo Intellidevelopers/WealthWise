@@ -32,7 +32,7 @@ export const fetchUserProfile = async () => {
     if (!token) throw new Error('No token found');
 
     // 🔥 Fetch profile with token
-    const res = await axios.get('https://wealthwise-api-oxun.onrender.com/api/auth/profile', {
+    const res = await apiClient.get('/api/auth/profile', {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -62,24 +62,14 @@ export const fetchCourseById = async (courseId) => {
 
 // If you need authenticated course fetching (with user token)
 export const fetchCourseByIdWithAuth = async (courseId) => {
-  const token = useAuthStore.getState().token;
-
-  try {
-    const response = await axios.get(`https://wealthwise-api-oxun.onrender.com/api/courses/${courseId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching course:', error);
-    throw error;
-  }
+  const res = await apiClient.get(`/api/courses/${courseId}`);
+  return res.data;
 };
+
 
 export const fetchCategories = async () => {
   try {
-    const response = await axios.get('https://wealthwise-api-oxun.onrender.com/api/categories');
+    const response = await apiClient.get('/api/categories');
     return response.data; // Returns an array of categories
   } catch (error) {
     console.error('Error fetching categories:', error);
@@ -90,7 +80,7 @@ export const fetchCategories = async () => {
 // src/api/auth.api.js
 
 export const fetchCoursesByCategory = async (categoryId) => {
-  const response = await axios.get(`https://wealthwise-api-oxun.onrender.com/api/categories/${categoryId}/courses`);
+  const response = await apiClient.get(`/api/categories/${categoryId}/courses`);
   return response.data;
 };
 
@@ -162,8 +152,8 @@ export const updateUserProfile = async (profileData) => {
   });
 
   try {
-    const res = await axios.put(
-      'https://wealthwise-api-oxun.onrender.com/api/auth/profile',
+    const res = await apiClient.put(
+      '/api/auth/profile',
       formData,
       {
         headers: {
@@ -208,17 +198,10 @@ export const fetchQuizByCourse = async (courseId) => {
 };
 
 export const getLessonsByCourse = async (courseId) => {
-  const token = await AsyncStorage.getItem('token');
-  const response = await axios.get(
-    `https://wealthwise-api-oxun.onrender.com/api/lessons/${courseId}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-  return response.data.lessons;
+  const res = await apiClient.get(`/api/lessons/${courseId}`);
+  return res.data.lessons;
 };
+
 
 export const deleteAccount = async () => {
   try {
@@ -229,8 +212,8 @@ export const deleteAccount = async () => {
     const token = parsed?.state?.token;
     if (!token) throw new Error('No token found');
 
-    const res = await axios.delete(
-      'https://wealthwise-api-oxun.onrender.com/api/auth/delete-account',
+    const res = await apiClient.delete(
+      '/api/auth/delete-account',
       {
         headers: { Authorization: `Bearer ${token}` },
       }
@@ -241,4 +224,27 @@ export const deleteAccount = async () => {
     console.error('❌ Delete account failed:', error.response?.data || error.message);
     throw error;
   }
+};
+
+export const searchCourses = async (query) => {
+  try {
+    const res = await apiClient.get(`/api/courses/search?q=${encodeURIComponent(query)}`);
+    // since backend returns an array directly
+    return res.data || [];
+  } catch (err) {
+    console.error("Error searching courses:", err.response?.data || err.message);
+    return [];
+  }
+};
+
+export const filterCourses = async (filters) => {
+  const query = new URLSearchParams();
+
+  if (filters.category) query.append("category", filters.category);
+  if (filters.minPrice) query.append("minPrice", String(filters.minPrice));
+  if (filters.maxPrice) query.append("maxPrice", String(filters.maxPrice));
+
+  // ✅ Correct: pass query directly, not as q=
+  const res = await apiClient.get(`/api/courses/search?${query.toString()}`);
+  return res.data || [];
 };

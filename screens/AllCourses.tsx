@@ -99,7 +99,7 @@ const AllCourses = () => {
 
   const renderItem = ({ item }: { item: Course }) => (
     <TouchableOpacity
-      className="bg-white rounded-xl p-4 w-full mb-4"
+      className="bg-white rounded-xl w-full mb-4"
       onPress={() =>
   navigation.navigate('CourseDetails', {
     course: {
@@ -124,15 +124,18 @@ const AllCourses = () => {
       <View className="relative">
         <Image
           source={{ uri: item.thumbnail }}
-          className="h-52 w-full rounded-xl"
+          className="h-52 w-full"
           resizeMode="cover"
+          style={{ borderTopLeftRadius: 12, borderTopRightRadius: 12 }}
         />
-        <TouchableOpacity className="absolute top-3 right-3 bg-white p-2 rounded-full shadow">
-          <Ionicons name="heart-outline" size={20} color="#9333ea" />
-        </TouchableOpacity>
+        <View className="absolute top-3 right-3 bg-white p-1 rounded-full shadow">
+          <Text className="text-sm text-gray-500 mt-1 px-2">
+            By: {item.instructor?.firstName ?? "Unknown"} {item.instructor?.lastName ?? ""}      
+          </Text>
+        </View>
       </View>
 
-      <View className='flex-row items-center justify-between mt-3'>
+      <View className='flex-row items-center justify-between mt-3 px-2'>
         <Text
         className="mt-3 text-lg text-gray-800"
         numberOfLines={2}
@@ -149,11 +152,10 @@ const AllCourses = () => {
       </Text>
       </View>
 
-      <Text className="text-sm text-gray-500 mt-1">
-        By {item.instructor.firstName} {item.instructor.lastName}
-      </Text>
+      
 
-      <View className="flex-row items-center justify-between mt-2">
+
+      <View className="flex-row items-center justify-between mt-2 p-2">
         <View className="flex-row items-center bg-purple-100 px-2 py-1 rounded-full">
           <Ionicons name="time-outline" size={16} color="#9ca3af" />
           <Text className="text-xs text-gray-500 ml-1">{item.duration}</Text>
@@ -173,10 +175,12 @@ const AllCourses = () => {
   return (
     <View className="flex-1 bg-gray-100 px-4 pt-16">
       {/* Back Button */}
-      <TouchableOpacity onPress={() => navigation.goBack()} className='mb-6 mt-2 w-12'>
-        <AntDesign name="arrowleft" size={24} color="#000" />
+      <View className='mb-12 flex-row items-center'>
+        <TouchableOpacity onPress={() => navigation.goBack()} className='w-12'>
+        <AntDesign name="arrow-left" size={24} color="#000" />
       </TouchableOpacity>
-      <Text className="text-3xl font-bold mb-4">Popular Courses</Text>
+      <Text className="text-2xl font-bold">Popular Courses</Text>
+      </View>
 
       {/* Search Bar */}
       <View className="flex-row items-center bg-white px-3 h-14 rounded-xl mb-6">
@@ -187,7 +191,7 @@ const AllCourses = () => {
           value={searchTerm}
           onChangeText={setSearchTerm}
         />
-        <AntDesign name="search1" size={20} color="#6b7280" />
+        <Ionicons name="search" size={20} color="#6b7280" />
       </View>
 
       {/* Loader or Course List */}

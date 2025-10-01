@@ -117,7 +117,7 @@ const CourseDetails = () => {
       <CourseHeader />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
-        <View className="mx-4 rounded-2xl overflow-hidden" style={{ height: 240 }}>
+        <View className="mx-4 rounded-lg overflow-hidden" style={{ height: 240 }}>
           {isEnrolled ? (
             <>
               <Video
@@ -146,7 +146,7 @@ const CourseDetails = () => {
           ) : (
             <ImageBackground
               source={{ uri: course.thumbnail }}
-              imageStyle={{ borderRadius: 20, resizeMode: 'cover' }}
+              imageStyle={{ borderRadius: 2, resizeMode: 'cover' }}
               style={{ height: '100%' }}
             >
               <LinearGradient colors={['transparent', 'rgba(0,0,0,0.3)']} className="absolute inset-0" />
@@ -177,7 +177,7 @@ const CourseDetails = () => {
                 {moment(course.createdAt).format('MMMM D, YYYY')}
               </Text>
             </View>
-            <Text className="text-lg text-gray-600 mt-1">Duration: {course.duration}</Text>
+            <Text className="text-sm text-gray-700 mt-1">Duration: {course.duration}</Text>
           </View>
         </View>
 
@@ -185,7 +185,7 @@ const CourseDetails = () => {
           {['Lessons', 'Author', 'Description'].map((t) => (
             <TouchableOpacity key={t} onPress={() => setTab(t as any)}>
               <Text
-                className={`text-xl font-semibold ${
+                className={`text-lg font-semibold ${
                   tab === t ? 'text-purple-600 border-b-2 border-purple-600' : 'text-gray-400'
                 }`}
                 style={{ width: 120, textAlign: 'center' }}
