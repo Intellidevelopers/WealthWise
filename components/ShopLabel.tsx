@@ -1,62 +1,94 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React from 'react';
-import { colors } from './colors';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { colors } from './colors';
 
-const ShopLabel = () => {
-    const navigation = useNavigation();
+const LMSBannerLabel = () => {
+  const navigation = useNavigation<any>();
+
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Image source={require('../assets/icons/bag.png')} style={styles.icon} />
-
+        {/* Left Section: Texts */}
         <View style={styles.textContainer}>
-          <Text style={styles.title}>WealthWise Shop</Text>
+          <Text style={styles.title}>Learn Anytime, Anywhere 📱</Text>
+          <Text style={styles.subtitle}>
+            Explore premium courses from expert instructors and grow your skills today.
+          </Text>
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Courses')}
+            activeOpacity={0.8}
+            style={styles.button}
+          >
+            <Text style={styles.buttonText}>Explore Courses</Text>
+          </TouchableOpacity>
         </View>
+
+        {/* Right Section: Illustration */}
+        <Image
+          source={require('../assets/plus.png')} // 👈 replace with your LMS ad image
+          style={styles.image}
+          resizeMode="contain"
+        />
       </View>
     </View>
   );
 };
 
-export default ShopLabel;
+export default LMSBannerLabel;
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    paddingHorizontal: 16,
+    marginTop: 16,
   },
   card: {
     flexDirection: 'row',
-    backgroundColor: colors.info, // Tailwind green-100
-    borderRadius: 12,
-    padding: 12,
     alignItems: 'center',
-  },
-  icon: {
-    width: 48,
-    height: 48,
-    marginRight: 12,
+    backgroundColor: colors.primary, // purple accent for education
+    borderRadius: 16,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
   },
   textContainer: {
-    flex: 1,
+    flex: 1.2,
   },
   title: {
-    color: 'white', // Tailwind green-800
+    color: '#fff',
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: '700',
+    marginBottom: 6,
   },
-  description: {
-    color: '#eee',
+  subtitle: {
+    color: '#E9E9E9',
     fontSize: 14,
-    marginTop: 2,
+    marginBottom: 12,
   },
   button: {
-    backgroundColor: '#05B9D5', // Tailwind green-500
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    backgroundColor: '#FACC15', // yellow CTA button
     borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    alignSelf: 'flex-start',
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: '#1E1E1E',
     fontWeight: '600',
+  },
+  image: {
+    flex: 1,
+    height: 100,
+    marginLeft: 8,
   },
 });

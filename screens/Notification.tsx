@@ -3,7 +3,7 @@ import { View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator
 import Icon from '@expo/vector-icons/MaterialIcons';
 import useAuthStore from '../store/auth.store'; // Your zustand auth store
 import axios from 'axios';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 type MaterialIconName = keyof typeof Icon.glyphMap;
@@ -74,9 +74,9 @@ const Notification = () => {
     <View className="flex-1 bg-gray-50">
       {/* Header */}
       <View className="bg-white pt-16 pb-4 px-4 shadow-sm">
-        <View className="flex-row items-center justify-between mb-6">
+        <View className="flex-row items-center gap-2 mb-6">
           <TouchableOpacity>
-            <Ionicons name="arrow-back" size={24} color="#111827" onPress={() => navigation.goBack()} />
+            <MaterialIcons name="arrow-back" size={24} color="#111827" onPress={() => navigation.goBack()} />
           </TouchableOpacity>
           <Text className="text-3xl font-bold text-gray-900">Notifications</Text>
         </View>

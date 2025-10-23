@@ -27,7 +27,7 @@ const WelcomeScreen = () => {
 
     // Delay, then check token
     const timer = setTimeout(async () => {
-      const token = await AsyncStorage.getItem('auth-storage');
+      const token = await AsyncStorage.getItem('token');
       if (token) {
         navigation.reset({
           index: 0,

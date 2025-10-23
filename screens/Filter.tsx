@@ -10,7 +10,7 @@ import {
   ScrollView,
   ActivityIndicator,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { filterCourses, fetchCategories } from "../api/auth.api";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -64,7 +64,7 @@ const Filter = () => {
     <ScrollView style={styles.container}>
       <View style={styles.headerContainer}>
             <TouchableOpacity>
-                <Ionicons name="arrow-back" size={24} color="#111827" onPress={() => navigation.goBack()} />
+                <MaterialIcons name="arrow-back" size={24} color="#111827" onPress={() => navigation.goBack()} />
             </TouchableOpacity>
             <Text style={styles.header}>Filter Courses</Text>
         </View>
@@ -119,7 +119,7 @@ const Filter = () => {
 
       {/* Apply Filter */}
       <TouchableOpacity style={styles.filterButton} onPress={handleFilter}>
-        <Ionicons name="options-outline" size={18} color="#fff" />
+        <MaterialIcons name="menu" size={18} color="#fff" />
         <Text style={styles.filterButtonText}>Apply Filter</Text>
       </TouchableOpacity>
 

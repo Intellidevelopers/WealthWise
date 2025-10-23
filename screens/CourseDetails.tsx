@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, ImageBackground, TouchableOpacity,
   ActivityIndicator, Image, StyleSheet
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons, AntDesign, Feather } from '@expo/vector-icons';
+import { Ionicons, AntDesign, Feather, MaterialIcons } from '@expo/vector-icons';
 import { Video, ResizeMode } from 'expo-av';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import CourseHeader from '../components/CourseHeader';
@@ -17,8 +17,22 @@ import {
 } from '../api/auth.api';
 import { RootStackParamList } from '../types';
 import moment from 'moment';
+import { getReviewsByCourse } from '../api/reviewApi';
 
 type CourseDetailsRouteProp = RouteProp<RootStackParamList, 'CourseDetails'>;
+
+type Review = {
+  _id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  student: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    avatar?: string;
+  };
+};
 
 type Lesson = {
   _id: string;
@@ -31,7 +45,8 @@ type Lesson = {
 };
 
 const CourseDetails = () => {
-  const [tab, setTab] = useState<'Lessons' | 'Author' | 'Description'>('Lessons');
+const [tab, setTab] = useState<"Lessons" | "Author" | "Description" | "Reviews">("Lessons");
+
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false); // For enroll/chat/video
   const [isScreenLoading, setIsScreenLoading] = useState(true); // ✅ New global screen loader
@@ -42,6 +57,9 @@ const CourseDetails = () => {
   const [showEnrollModal, setShowEnrollModal] = useState(false);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [playingLesson, setPlayingLesson] = useState<Lesson | null>(null);
+const [reviews, setReviews] = useState<Review[]>([]);
+const [reviewsLoading, setReviewsLoading] = useState(false);
+
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<CourseDetailsRouteProp>();
@@ -50,8 +68,9 @@ const CourseDetails = () => {
   const getInstructorId = (instructor: string | { _id: string }) =>
     typeof instructor === 'string' ? instructor : instructor?._id;
 
-  useEffect(() => {
-    const loadInitialData = async () => {
+  useFocusEffect(
+  useCallback(() => {
+    const loadCourseDetails = async () => {
       setIsScreenLoading(true);
       try {
         const instructorId = getInstructorId(course.instructor);
@@ -65,15 +84,57 @@ const CourseDetails = () => {
 
         const lessonData = await getLessonsByCourse(course._id);
         setLessons(lessonData);
+
+        // ✅ Always reload reviews when screen is focused
+        setReviewsLoading(true);
+        const reviewData = await getReviewsByCourse(course._id);
+        setReviews(reviewData.reviews || []);
       } catch (error) {
-        console.error('Error loading course details:', error);
+        console.error("Error loading course details:", error);
       } finally {
         setIsScreenLoading(false);
+        setReviewsLoading(false);
       }
     };
 
-    loadInitialData();
-  }, []);
+    loadCourseDetails();
+  }, [course._id])
+);
+
+
+  useEffect(() => {
+  const loadInitialData = async () => {
+    setIsScreenLoading(true);
+    try {
+      const instructorId = getInstructorId(course.instructor);
+      if (instructorId) {
+        const data = await getUserById(instructorId);
+        setInstructor(data);
+      }
+
+      const res = await checkEnrollmentStatus(course._id);
+      if (res?.enrollment?.paid) setIsEnrolled(true);
+
+      const lessonData = await getLessonsByCourse(course._id);
+      setLessons(lessonData);
+
+      // ✅ Fetch reviews
+      setReviewsLoading(true);
+      const reviewData = await getReviewsByCourse(course._id);
+      setReviews(reviewData.reviews || []);
+    } catch (error) {
+      console.error("Error loading course details:", error);
+    } finally {
+      setIsScreenLoading(false);
+      setReviewsLoading(false);
+    }
+  };
+
+  loadInitialData();
+}, []);
+
+
+
 
   const handleStartChat = async () => {
     try {
@@ -181,20 +242,36 @@ const CourseDetails = () => {
           </View>
         </View>
 
-        <View className="flex-row mt-6 mb-2 border-b border-gray-300">
-          {['Lessons', 'Author', 'Description'].map((t) => (
-            <TouchableOpacity key={t} onPress={() => setTab(t as any)}>
-              <Text
-                className={`text-lg font-semibold ${
-                  tab === t ? 'text-purple-600 border-b-2 border-purple-600' : 'text-gray-400'
-                }`}
-                style={{ width: 120, textAlign: 'center' }}
-              >
-                {t}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+<ScrollView
+  horizontal
+  showsHorizontalScrollIndicator={false}
+  contentContainerStyle={{
+    marginTop: 24,
+    marginBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  }}
+>
+  {['Lessons', 'Author', 'Description', 'Reviews'].map((t) => (
+    <TouchableOpacity key={t} onPress={() => setTab(t as any)}>
+      <Text
+        style={{
+          width: 95,
+          textAlign: 'center',
+          fontSize: 16,
+          fontWeight: '600',
+          color: tab === t ? '#9333ea' : '#9ca3af', // purple or gray
+          borderBottomWidth: tab === t ? 2 : 0,
+          borderBottomColor: tab === t ? '#9333ea' : 'transparent',
+          paddingBottom: 6,
+        }}
+      >
+        {t}
+      </Text>
+    </TouchableOpacity>
+  ))}
+</ScrollView>
+
 
         {tab === 'Lessons' && (
           <View className="px-4 pt-4">
@@ -208,11 +285,11 @@ const CourseDetails = () => {
                       onPress={() => setPlayingLesson(lesson)}
                       className="w-12 h-12 bg-purple-600 rounded-full justify-center items-center"
                     >
-                      <Ionicons name="play" size={20} color="#fff" />
+                      <MaterialIcons name="play-arrow" size={20} color="#fff" />
                     </TouchableOpacity>
                   ) : (
                     <View className="w-12 h-12 bg-gray-100 rounded-full justify-center items-center">
-                      <Ionicons name="lock-closed" size={20} color="gray" />
+                      <MaterialIcons name="lock" size={20} color="gray" />
                     </View>
                   )}
 
@@ -232,7 +309,7 @@ const CourseDetails = () => {
           instructor ? (
             <View className="px-4 pt-4">
               <View className="bg-gray-200 p-4 rounded-lg">
-                <View className="flex-row items-start">
+                <View className="flex-row items-center justify-between">
                   <Image
                     source={{ uri: instructor.avatar || 'https://i.pravatar.cc/150?u=fallback' }}
                     className="w-16 h-16 rounded-full"
@@ -242,10 +319,23 @@ const CourseDetails = () => {
                       {instructor.firstName} {instructor.lastName}
                     </Text>
                     <Text className="text-sm text-gray-600 mt-1">{instructor.email}</Text>
-                    <Text className="text-xs text-gray-400 mt-2">
+                    <Text className="text-xs text-gray-500 mt-2">
                       Joined: {new Date(instructor.createdAt).toDateString()}
                     </Text>
                   </View>
+                  <TouchableOpacity
+  onPress={() =>
+    navigation.navigate('WriteReview', {
+      courseId: course._id,
+      instructorId: instructor?._id || course.instructor?._id,
+    })
+  }
+>
+  <Text className='font-bold text-purple-600 border border-1 border-purple-600 p-2'>
+    Write review
+  </Text>
+</TouchableOpacity>
+
                 </View>
               </View>
 
@@ -268,7 +358,116 @@ const CourseDetails = () => {
           <Text style={{ lineHeight: 25 }} className="px-4 mt-6 text-md text-gray-500 leading-6">
             {course.description || 'No description available.'}
           </Text>
-        ) : null}
+        ) : tab === 'Reviews' && (
+  <View className="px-4 pt-4 pb-10">
+    {/* ⭐ Overall Rating Section */}
+    <View className="bg-white rounded-2xl p-5 mb-5 shadow-sm mb-4">
+      <Text className="text-xl font-bold text-gray-800 mb-2">Student Reviews</Text>
+
+      {reviewsLoading ? (
+        <ActivityIndicator size="small" color={colors.primary} />
+      ) : reviews.length === 0 ? (
+        <Text className="text-gray-500 text-sm mt-2">No reviews yet.</Text>
+      ) : (
+        <>
+          {/* ✅ Average rating */}
+          <View className="flex-row items-center mb-3">
+            <Text className="text-4xl font-extrabold text-purple-600 mr-2">
+              {(
+                reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length
+              ).toFixed(1)}
+            </Text>
+
+            <View className="flex-row items-center">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <MaterialIcons
+                  key={star}
+                  name={
+                    star <=
+                    Math.round(
+                      reviews.reduce((acc, r) => acc + r.rating, 0) /
+                        reviews.length
+                    )
+                      ? "star"
+                      : "star-outline"
+                  }
+                  size={22}
+                  color="#fbbf24"
+                />
+              ))}
+            </View>
+          </View>
+
+          <Text className="text-gray-500 text-sm mb-3">
+            {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+          </Text>
+        </>
+      )}
+
+      {/* ✏️ Write review button */}
+      <TouchableOpacity
+        className="bg-purple-600 rounded-full py-3 px-6 mt-2 self-start"
+        onPress={() =>
+          navigation.navigate("WriteReview", {
+            courseId: course._id,
+            instructorId: instructor?._id || course.instructor?._id,
+          })
+        }
+      >
+        <Text className="text-white font-semibold">Write a Review</Text>
+      </TouchableOpacity>
+    </View>
+
+    {/* 💬 Review List */}
+    {!reviewsLoading &&
+      reviews.map((rev) => (
+        <View
+          key={rev._id}
+          className="bg-white rounded-2xl p-4 mb-4 shadow-sm flex-row"
+        >
+          {rev.student?.avatar ? (
+            <Image
+              source={{ uri: rev.student.avatar }}
+              className="w-12 h-12 rounded-full mr-4"
+            />
+          ) : (
+            <View className="w-12 h-12 rounded-full bg-purple-200 justify-center items-center mr-4">
+              <Text className="text-purple-700 font-bold text-lg">
+                {rev.student?.firstName?.[0]}
+                {rev.student?.lastName?.[0]}
+              </Text>
+            </View>
+          )}
+
+          <View className="flex-1">
+            <View className="flex-row items-center justify-between">
+              <Text className="font-semibold text-gray-800">
+                {rev.student?.firstName} {rev.student?.lastName}
+              </Text>
+              <Text className="text-xs text-gray-400">
+                {moment(rev.createdAt).fromNow()}
+              </Text>
+            </View>
+
+            <View className="flex-row mt-1 mb-1">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <MaterialIcons
+                  key={s}
+                  name={s <= rev.rating ? "star" : "star-outline"}
+                  size={16}
+                  color="#fbbf24"
+                />
+              ))}
+            </View>
+
+            <Text className="text-gray-600 text-sm">{rev.comment}</Text>
+          </View>
+        </View>
+      ))}
+  </View>
+)}
+
+
       </ScrollView>
 
       {/* Footer */}
@@ -315,7 +514,7 @@ const CourseDetails = () => {
           {isLoading ? (
             <ActivityIndicator size="small" color={colors.primary} />
           ) : (
-            <Ionicons name="chatbubble-ellipses" size={50} color={colors.primary} />
+            <MaterialIcons name="chat" size={50} color={colors.primary} />
           )}
         </TouchableOpacity>
       </View>

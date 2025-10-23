@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, TextInput, TouchableOpacity } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
+import { EvilIcons, Feather, Ionicons } from '@expo/vector-icons';
 
 interface SearchBarProps {
   onSearch?: (text: string) => void;
@@ -33,8 +33,8 @@ const SearchBar = ({ onSearch }: SearchBarProps) => {
 
   return (
     <View className="flex-row items-center px-4 mt-2">
-      <View className="flex-row items-center flex-1 bg-white rounded-2xl px-4 py-1">
-        <Ionicons name="search-outline" size={20} color="#9ca3af" />
+      <View className="flex-row items-center flex-1 bg-white rounded-2xl px-4 py-4">
+        <EvilIcons name="search" size={26} color="#9ca3af" />
         <TextInput
           value={query}
           onChangeText={handleChange}
@@ -46,7 +46,7 @@ const SearchBar = ({ onSearch }: SearchBarProps) => {
 
        {/* Filter button with a left margin */}
       <TouchableOpacity className="ml-3 p-4 bg-purple-600 rounded-2xl" onPress={() => navigation.navigate('Filter' as never)}>
-        <Ionicons name="options-outline" size={20} color="#fff" />
+        <Feather name="menu" size={20} color="#fff" />
       </TouchableOpacity>
     </View>
   );

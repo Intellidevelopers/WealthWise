@@ -83,10 +83,10 @@ const filteredCourses = courses
 
       {/* Tabs */}
       <View className="flex-row justify-around border-b border-gray-200 mb-8 mt-6">
-        {['Ongoing', 'Completed'].map(tab => (
+        {['Ongoing'].map(tab => (
           <TouchableOpacity
             key={tab}
-            onPress={() => setActiveTab(tab as 'Ongoing' | 'Completed')}
+            onPress={() => setActiveTab(tab as 'Ongoing')}
             className={`pb-2 ${activeTab === tab ? 'border-b-2 border-blue-500' : ''}`}
           >
             <Text
@@ -142,12 +142,11 @@ const filteredCourses = courses
                 <View className="flex-1 ml-3">
                   <Text className="font-semibold text-lg">{course.title}</Text>
                   <View className="flex-row flex-wrap gap-1 mt-1 items-center">
-                    <AntDesign name="clockcircle" color={'gray'} />
+                    <MaterialIcons name="access-time" color={'gray'} />
                     <Text className="text-md text-gray-600">Duration: <Text className="text-md font-semibold text-gray-600">{course.duration}</Text></Text>
                   </View>
                   <Text className="text-md font-semibold text-gray-600 mt-1" numberOfLines={1}>About: <Text style={{fontWeight: '400'}} className='text-md text-gray-600 mt-1'>{course.description}</Text></Text>
-                  <View className="mt-2 flex-row items-center gap-2">
-                    <MaterialIcons name='money' size={22}/>
+                  <View className="mt-2 flex-row items-center gap-1">
                     <Text className="text-lg font-bold">${course.price}</Text>
                   </View>
                 </View>

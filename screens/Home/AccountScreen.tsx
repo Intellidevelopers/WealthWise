@@ -12,6 +12,7 @@ import {
   Ionicons,
   MaterialCommunityIcons,
   Feather,
+  MaterialIcons,
 } from '@expo/vector-icons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -72,8 +73,8 @@ const Row = ({
       <>
         {value && <Text className="text-gray-500 mr-2">{value}</Text>}
         {!highlight && (
-          <Ionicons
-            name="chevron-forward"
+          <MaterialIcons
+            name="chevron-right"
             size={18}
             color={highlight ? '#fff' : colors.primary}
           />
@@ -239,16 +240,17 @@ const AccountScreen = () => {
           <Text className="text-sm text-gray-500">{profile.email}</Text>
         </View>
 
+        <Text className="px-4 text-lg mb-2 text-gray-500 font-semibold">Settings</Text>
         {/* Settings Rows */}
         <Row
-          icon={<Ionicons name="person-outline" size={18} color="#4b5563" />}
+          icon={<MaterialIcons name="person" size={18} color="#4b5563" />}
           label="Edit Profile"
           onPress={() => navigation.navigate('UpdateProfile' as never)}
         />
 
         {/* ✅ Notifications with Switch */}
-        <Row
-          icon={<Ionicons name="notifications-outline" size={18} color="#4b5563" />}
+        {/* <Row
+          icon={<MaterialIcons name="notifications-none" size={20} color="#4b5563" />}
           label="Notifications"
           rightElement={
             <Switch
@@ -258,10 +260,10 @@ const AccountScreen = () => {
               trackColor={{ false: '#767577', true: '#c4b5fd' }}
             />
           }
-        />
+        /> */}
 
         <Row
-          icon={<Ionicons name="document-text-outline" size={18} color="#4b5563" />}
+          icon={<MaterialIcons name="description" size={18} color="#4b5563" />}
           label="Terms of Service"
           onPress={() => navigation.navigate('Terms' as never)}
         />
@@ -271,7 +273,7 @@ const AccountScreen = () => {
           onPress={() => navigation.navigate('Privacy' as never)}
         />
         <Row
-          icon={<Ionicons name="help-circle-outline" size={18} color="#4b5563" />}
+          icon={<MaterialIcons name="help-outline" size={18} color="#4b5563" />}
           label="Help"
           onPress={() => navigation.navigate('Help' as never)}
         />
@@ -279,9 +281,9 @@ const AccountScreen = () => {
         {/* Highlight Row */}
         <Row
           icon={<MaterialCommunityIcons name="crown-outline" size={18} color="#fff" />}
-          label="Start WealthWise Plus Now!"
+          label="My Personalization"
           highlight
-          onPress={() => {}}
+          onPress={() => navigation.navigate('PersonalizationScreen' as never)}
         />
 
         <Row
@@ -292,7 +294,7 @@ const AccountScreen = () => {
         />
 
         <Row
-          icon={<Ionicons name="log-out-outline" size={18} color="#ef4444" />}
+          icon={<MaterialIcons name="logout" size={18} color="#ef4444" />}
           label="Logout"
           danger
           onPress={confirmLogout}

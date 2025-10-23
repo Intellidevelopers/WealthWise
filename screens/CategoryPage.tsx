@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import { AntDesign, Ionicons } from '@expo/vector-icons';
+import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { fetchCoursesByCategory } from '../api/auth.api';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
@@ -134,7 +134,7 @@ const CategoryPage = () => {
   return (
     <View className="flex-1 bg-gray-100 px-4 pt-16">
       <TouchableOpacity className="flex-row items-center mb-12 gap-2" onPress={() => navigation.goBack()}>
-        <Ionicons name="arrow-back" size={24} color="#000" />
+        <MaterialIcons name="arrow-back" size={24} color="#000" />
       <Text className="text-2xl font-bold">{categoryTitle}</Text>
       </TouchableOpacity>
 
@@ -147,7 +147,7 @@ const CategoryPage = () => {
           value={searchTerm}
           onChangeText={setSearchTerm}
         />
-        <Ionicons name="search" size={20} color="#6b7280" />
+        <MaterialIcons name="search" size={20} color="#6b7280" />
       </View>
 
       {loading ? (

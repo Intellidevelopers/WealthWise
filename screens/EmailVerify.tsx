@@ -11,12 +11,13 @@ import {
 import { AntDesign } from '@expo/vector-icons';
 import axios from 'axios';
 import Toast from 'react-native-toast-message';
+import AsyncStorage from '@react-native-async-storage/async-storage'; // ✅ Import AsyncStorage
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 
-// Define your route param types
 type RootStackParamList = {
   EmailVerify: { email: string };
   Login: undefined;
+  Personalization: undefined; // ✅ Add this to your type
 };
 
 const EmailVerify = () => {
@@ -27,6 +28,7 @@ const EmailVerify = () => {
   const { email } = route.params;
   const inputsRef = useRef<Array<TextInput | null>>([]);
 
+  // ✅ Handle OTP Verification
   const verifyOtp = async () => {
     const otpCode = code.join('');
     if (otpCode.length !== 6) {
@@ -37,17 +39,28 @@ const EmailVerify = () => {
     try {
       const res = await axios.post(`https://wealthwise-api-k2g8.onrender.com/api/auth/verify-otp`, {
         email,
-        otp: otpCode
+        otp: otpCode,
       });
 
-      Toast.show({ type: 'success', text1: 'Verified', text2: res.data.message });
-      navigation.navigate('Login' as never);
+      const { token, message } = res.data;
+
+      // ✅ Save token to AsyncStorage
+      await AsyncStorage.setItem('userToken', token);
+
+      Toast.show({ type: 'success', text1: 'Verified', text2: message });
+
+      // ✅ Navigate to Personalization screen
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Personalization' as never }],
+      });
     } catch (error: any) {
       const message = error?.response?.data?.message || 'Verification failed';
       Toast.show({ type: 'error', text1: 'Error', text2: message });
     }
   };
 
+  // ✅ Timer effect
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (timer > 0) {
@@ -58,11 +71,9 @@ const EmailVerify = () => {
 
   const handleChange = (text: string, index: number) => {
     if (!/^\d?$/.test(text)) return;
-
     const newCode = [...code];
     newCode[index] = text;
     setCode(newCode);
-
     if (text && index < inputsRef.current.length - 1) {
       inputsRef.current[index + 1]?.focus();
     }
@@ -93,7 +104,6 @@ const EmailVerify = () => {
       className="flex-1 bg-white px-6 pt-16"
       contentContainerStyle={{ flexGrow: 1 }}
     >
-      {/* Title */}
       <Text className="text-3xl text-black mb-2 mt-4" style={{ fontFamily: 'Bold' }}>
         Almost there
       </Text>
@@ -125,7 +135,7 @@ const EmailVerify = () => {
         <Text className="text-white text-2xl">Verify</Text>
       </TouchableOpacity>
 
-      {/* Resend Timer */}
+      {/* Resend */}
       <View className="items-center mt-6">
         <Text className="text-lg text-gray-700">
           Didn’t receive any code?{' '}
@@ -136,7 +146,7 @@ const EmailVerify = () => {
         </Text>
       </View>
 
-      {/* Back Button */}
+      {/* Back */}
       <TouchableOpacity
         className="w-16 h-16 bg-black rounded-full justify-center items-center"
         onPress={() => navigation.goBack()}

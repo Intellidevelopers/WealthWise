@@ -15,7 +15,7 @@ import { RootStackParamList } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import * as Localization from 'expo-localization';
 import { colors } from './colors';
-import { AntDesign } from '@expo/vector-icons';
+import { AntDesign, Feather, MaterialIcons } from '@expo/vector-icons';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'CourseDetails'>;
 
@@ -165,7 +165,7 @@ const CourseCard = ({ course }: { course: Course }) => {
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#f3e8ff', padding: 4, borderRadius: 30, paddingHorizontal: 5 }}>
-            <Ionicons name="time-outline" size={14} color="#9ca3af" />
+            <MaterialIcons name="timer" size={14} color="#9ca3af" />
             <Text style={{ fontSize: 12, color: '#6b7280', marginLeft: 4 }}>{course.duration}</Text>
           </View>
         </View>

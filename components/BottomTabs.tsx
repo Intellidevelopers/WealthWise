@@ -9,6 +9,7 @@ import AccountScreen from '../screens/Home/AccountScreen';
 import { colors } from './colors';
 import Chats from '../screens/Home/Chats';
 import { useBottomTabBarBadgeStore } from '../store/tabBadge.store';
+import { Feather, MaterialIcons } from '@expo/vector-icons';
 
 const Tab = createBottomTabNavigator();
 
@@ -19,34 +20,34 @@ const BottomTabs = () => {
           headerShown: false,
             tabBarActiveTintColor: colors.primary,
           tabBarIcon: ({ color, size }) => {
-            let iconName: React.ComponentProps<typeof Ionicons>['name'];
+            let iconName: React.ComponentProps<typeof MaterialIcons>['name'];
 
             switch (route.name) {
               case 'Home':
-                iconName = 'home-outline';
+                iconName = 'home';
                 break;
-              case 'Practice':
-                iconName = 'code';
+              case 'Streaming':
+                iconName = 'live-tv';
                 break;
               case 'My Courses':
-                iconName = 'book-outline';
+                iconName = 'book';
                 break;
                 case 'Chats':
-                iconName = 'chatbubble-outline';
+                iconName = 'chat';
                 break;
               case 'Account':
                 iconName = 'person-outline';
                 break;
               default:
-                iconName = 'ellipse';
+                iconName = 'person';
             }
 
-            return <Ionicons name={iconName} size={size} color={color} />;
+            return <MaterialIcons name={iconName} size={size} color={color} />;
           },
         })}
       >
         <Tab.Screen name="Home" component={HomeScreen} />
-        <Tab.Screen name="Practice" component={ExploreScreen} />
+        <Tab.Screen name="Streaming" component={ExploreScreen} />
         <Tab.Screen name="My Courses" component={MyCoursesScreen} />
         <Tab.Screen
           name="Chats"
@@ -56,7 +57,7 @@ const BottomTabs = () => {
               const count = state.badges['Messages'];
               return count > 0 ? count : undefined;
             }),
-            tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-ellipses" size={size} color={color} />,
+            tabBarIcon: ({ color, size }) => <MaterialIcons name="chat" size={size} color={color} />,
           }}
         />
         <Tab.Screen name="Account" component={AccountScreen} />

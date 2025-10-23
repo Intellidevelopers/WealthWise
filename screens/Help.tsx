@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native';
-import { Ionicons, Feather } from '@expo/vector-icons';
+import { Ionicons, Feather, MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 const Help = () => {
@@ -18,10 +18,10 @@ const Help = () => {
       <View style={styles.header}>
         {/* Back Button */}
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#6b21a8" />
+          <MaterialIcons name="arrow-back" size={24} color="#6b21a8" />
         </TouchableOpacity>
 
-        <Ionicons name="help-circle-outline" size={34} color="#6b21a8" />
+        <MaterialIcons name="help" size={34} color="#6b21a8" />
         <Text style={styles.headerTitle}>Help Center</Text>
         <Text style={styles.headerSubtitle}>
           Find answers to common questions or contact our support team.
@@ -72,8 +72,6 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: 'center',
     backgroundColor: '#f3e8ff',
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
     paddingTop: 50,
     position: 'relative',
   },

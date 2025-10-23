@@ -248,3 +248,51 @@ export const filterCourses = async (filters) => {
   const res = await apiClient.get(`/api/courses/search?${query.toString()}`);
   return res.data || [];
 };
+
+export const getActiveLives = async () => {
+  try {
+    const response = await apiClient.get(`/api/instructor/lives/active`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching active lives:", error);
+    return [];
+  }
+};
+
+export const getLiveSession = async (streamKey) => {
+  try {
+    const response = await apiClient.get(`/api/instructor/live/watch/${streamKey}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching live session:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+// 🔹 Fetch user personalization data
+export const getUserPersonalization = async () => {
+  try {
+    const response = await apiClient.get("/api/auth/personalization");
+    return response.data.personalization; // only return the object
+  } catch (error) {
+    console.error("Error fetching personalization:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+export const submitReview = async (data) => {
+  console.log("🚀 Sending review payload:", data);
+  try {
+    const res = await apiClient.post(`/api/review`, data);
+    console.log("✅ Server response:", res.data);
+    return res.data;
+  } catch (error) {
+    console.error("❌ Error submitting review:", {
+      status: error.response?.status,
+      data: error.response?.data,
+      message: error.message,
+    });
+    throw error.response?.data || { message: "Network error" };
+  }
+};
+

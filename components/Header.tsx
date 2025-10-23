@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { fetchUserProfile } from '../api/auth.api';
+import { EvilIcons, Feather } from '@expo/vector-icons';
 
 interface UserProfile {
   firstName: string;
@@ -35,7 +36,7 @@ const Header = () => {
         <Text className="text-md text-gray-500" style={{fontFamily: 'Regular'}}>Let's start learning!</Text>
       </View>
       <TouchableOpacity className="p-4 bg-white rounded-full bg-white" onPress={() => navigation.navigate('Notification' as never)}>
-        <Ionicons name="notifications-outline" size={22} color="#6b7280" />
+        <Feather name="bell" size={22} color="#6b7280" />
       </TouchableOpacity>
     </SafeAreaView>
   );

@@ -52,6 +52,10 @@ import PrivacyPolicy from './screens/PrivacyPolicy';
 import Terms from './screens/Terms';
 import StudyTracker from './screens/StudyTracker';
 import Filter from './screens/Filter';
+import Live from './screens/Live';
+import Personalization from './screens/Personalization';
+import PersonalizationScreen from './screens/PersonalizationScreen';
+import WriteReview from './screens/WriteReview';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -84,8 +88,6 @@ if (!fontsLoaded || !initialRoute) {
     </View>
   );
 }
-
-
 
 
   return (
@@ -134,6 +136,10 @@ if (!fontsLoaded || !initialRoute) {
             <Stack.Screen name="Terms" component={Terms} options={{ headerShown: false }} />
             <Stack.Screen name="StudyTracker" component={StudyTracker} options={{ headerShown: false }} />
             <Stack.Screen name="Filter" component={Filter} options={{ headerShown: false }} />
+            <Stack.Screen name="Live" component={Live} options={{ headerShown: false }} />
+            <Stack.Screen name="Personalization" component={Personalization} options={{ headerShown: false }} />
+            <Stack.Screen name="PersonalizationScreen" component={PersonalizationScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="WriteReview" component={WriteReview} options={{ headerShown: false }} />
 
           </Stack.Navigator>
         </NavigationContainer>

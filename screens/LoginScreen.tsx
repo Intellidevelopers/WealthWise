@@ -8,7 +8,7 @@ import {
   ScrollView,
   ActivityIndicator
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import axios from 'axios';
@@ -87,7 +87,7 @@ const handleLogin = async () => {
 
       {/* Email */}
       <View className="flex-row items-center bg-gray-100 rounded-lg px-4 mb-8">
-        <Ionicons name="mail-outline" size={20} color="#999" />
+        <MaterialIcons name="mail-outline" size={20} color="#999" />
         <TextInput
           className="flex-1 h-14 ml-3 text-base text-black"
           placeholder="Valid email"
@@ -101,7 +101,7 @@ const handleLogin = async () => {
 
       {/* Password */}
       <View className="flex-row items-center bg-gray-100 rounded-lg px-4 mb-6">
-        <Ionicons name="lock-closed-outline" size={20} color="#999" />
+        <MaterialIcons name="lock" size={20} color="#999" />
         <TextInput
           className="flex-1 h-14 ml-3 text-base text-black"
           placeholder="Password"

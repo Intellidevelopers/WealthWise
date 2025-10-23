@@ -211,15 +211,6 @@ const initiateVoiceCall = () => {
               <Text style={styles.status}>Online</Text>
             </View>
           </View>
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-            <TouchableOpacity onPress={initiateVoiceCall}>
-              <AntDesign name='phone' size={24} />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <Ionicons name='videocam-outline' size={28} />
-            </TouchableOpacity>
-          </View>
         </View>
 
         <ScrollView

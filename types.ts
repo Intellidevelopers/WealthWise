@@ -112,4 +112,8 @@ WebViewScreen: {
   Terms: undefined;
   StudyTracker: undefined;
   Filter: undefined;
+  Live: undefined;
+  Personalization: undefined;
+  PersonalizationScreen: undefined;
+    WriteReview: { courseId: string; instructorId: string };
 };

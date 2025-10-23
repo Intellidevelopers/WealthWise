@@ -126,12 +126,27 @@ const HomeScreen = () => {
         }
       >
         <StatusBar style="dark" backgroundColor="white" />
+
+        {!loading ? (
         <Header />
+        ) : (
+          <View className="items-center justify-center py-10">
+            <ActivityIndicator size="large" color="#9333ea" />
+          </View>
+        )}
+        
         <SearchBar onSearch={handleSearch} />
         <ActionButtons />
         <ShopLabel />
-        <Categories />
 
+        {!loading ? (
+        <Categories />
+        ) : (
+          <View className="items-center justify-center py-10">
+            <ActivityIndicator size="large" color="#9333ea" />
+          </View>
+        )}
+        
         {!loading ? (
           <PopularCoursesSection />
         ) : (

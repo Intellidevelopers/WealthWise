@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import { AntDesign, Ionicons } from '@expo/vector-icons';
+import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { fetchCourses } from '../api/auth.api';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types'; // Make sure this points to your navigation types
@@ -157,11 +157,10 @@ const AllCourses = () => {
 
       <View className="flex-row items-center justify-between mt-2 p-2">
         <View className="flex-row items-center bg-purple-100 px-2 py-1 rounded-full">
-          <Ionicons name="time-outline" size={16} color="#9ca3af" />
+          <MaterialIcons name="access-time" size={16} color="#9ca3af" />
           <Text className="text-xs text-gray-500 ml-1">{item.duration}</Text>
         </View>
         <View className="flex-row items-center">
-          <Ionicons name="time" size={16} color="#fbbf24" />
           <Text className="text-xs text-gray-500 ml-1">{moment(item.createdAt).format('MMMM D, YYYY')}</Text>
         </View>
       </View>
@@ -191,7 +190,7 @@ const AllCourses = () => {
           value={searchTerm}
           onChangeText={setSearchTerm}
         />
-        <Ionicons name="search" size={20} color="#6b7280" />
+        <MaterialIcons name="search" size={20} color="#6b7280" />
       </View>
 
       {/* Loader or Course List */}

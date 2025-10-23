@@ -14,7 +14,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from 'react-native';
-import { AntDesign, Ionicons } from '@expo/vector-icons';
+import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { signup } from '../api/auth.api';
 import Toast from 'react-native-toast-message';
@@ -172,19 +172,19 @@ const handleSignup = async () => {
               placeholder: 'Phone number',
               value: phone,
               onChangeText: setPhone,
-              icon: 'call-outline',
+              icon: 'call',
               keyboardType: 'phone-pad' as import('react-native').KeyboardTypeOptions
             },
             {
               placeholder: 'Strong Password',
               value: password,
               onChangeText: setPassword,
-              icon: 'lock-closed-outline',
+              icon: 'lock',
               secureTextEntry: true
             }
           ]).map((field, idx) => (
             <View key={idx} className="flex-row items-center bg-gray-100 rounded-lg px-4 mb-6">
-              <Ionicons name={field.icon as any} size={20} color="#999" />
+              <MaterialIcons name={field.icon as any} size={20} color="#999" />
               <TextInput
                 className="flex-1 h-14 ml-3 text-base text-black"
                 placeholder={field.placeholder}
@@ -209,7 +209,7 @@ const handleSignup = async () => {
               } items-center justify-center`}
               style={{ borderRadius: 4 }}
             >
-              {agree && <Ionicons name="checkmark" size={16} color="white" />}
+              {agree && <MaterialIcons name="check" size={16} color="white" />}
             </View>
             <Text className="ml-3 text-gray-600 text-sm flex-shrink">
               By checking the box you agree to our{' '}
