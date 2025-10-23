@@ -1,10 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import Icon from '@expo/vector-icons/MaterialIcons';
-import useAuthStore from '../store/auth.store'; // Your zustand auth store
-import axios from 'axios';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import Icon from "@expo/vector-icons/MaterialIcons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+import axios from "axios";
 
 type MaterialIconName = keyof typeof Icon.glyphMap;
 
@@ -25,38 +32,56 @@ interface NotificationItem {
   read: boolean;
   icon: MaterialIconName;
   color: string;
-  type: 'Admin' | 'Instructor';
+  type: "Admin" | "Instructor";
 }
 
 const Notification = () => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('All');
-  const token = useAuthStore((state) => state.token);
-  const userId = useAuthStore((state) => state.user?._id);
+  const [activeTab, setActiveTab] = useState("All");
   const navigation = useNavigation();
 
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
-        const res = await axios.get('https://wealthwise-api-k2g8.onrender.com/api/notifications', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const token = await AsyncStorage.getItem("token");
+        const userData = await AsyncStorage.getItem("user");
+        const user = userData ? JSON.parse(userData) : null;
 
-        const formatted: NotificationItem[] = res.data.map((item: NotificationAPIItem) => ({
-          id: item._id,
-          title: item.title,
-          description: item.message,
-          time: new Date(item.createdAt).toLocaleString(),
-          read: false,
-          icon: item.isGlobal ? 'campaign' : 'notifications-active',
-          color: item.isGlobal ? '#4C51BF' : '#38A169',
-          type: item.isGlobal ? 'Admin' : 'Instructor',
-        }));
+        if (!token) {
+          console.log("⚠️ No token found in storage");
+          setLoading(false);
+          return;
+        }
+
+        console.log("📦 Token loaded:", token.slice(0, 15) + "...");
+
+        const res = await axios.get(
+          "https://wealthwise-api-k2g8.onrender.com/api/notifications",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        const formatted: NotificationItem[] = res.data.map(
+          (item: NotificationAPIItem) => ({
+            id: item._id,
+            title: item.title,
+            description: item.message,
+            time: new Date(item.createdAt).toLocaleString(),
+            read: false,
+            icon: item.isGlobal ? "campaign" : "notifications-active",
+            color: item.isGlobal ? "#4C51BF" : "#38A169",
+            type: item.isGlobal ? "Admin" : "Instructor",
+          })
+        );
 
         setNotifications(formatted);
-      } catch (err) {
-        console.error('Error fetching notifications:', err);
+      } catch (err: any) {
+        console.error(
+          "❌ Error fetching notifications:",
+          err.response?.data || err.message
+        );
       } finally {
         setLoading(false);
       }
@@ -66,7 +91,7 @@ const Notification = () => {
   }, []);
 
   const filteredNotifications = notifications.filter((n) => {
-    if (activeTab === 'All') return true;
+    if (activeTab === "All") return true;
     return n.type === activeTab;
   });
 
@@ -75,23 +100,25 @@ const Notification = () => {
       {/* Header */}
       <View className="bg-white pt-16 pb-4 px-4 shadow-sm">
         <View className="flex-row items-center gap-2 mb-6">
-          <TouchableOpacity>
-            <MaterialIcons name="arrow-back" size={24} color="#111827" onPress={() => navigation.goBack()} />
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <MaterialIcons name="arrow-back" size={24} color="#111827" />
           </TouchableOpacity>
           <Text className="text-3xl font-bold text-gray-900">Notifications</Text>
         </View>
 
         {/* Tabs */}
         <View className="flex-row border-b border-gray-200">
-          {['All', 'Admin', 'Instructor'].map((tab) => (
+          {["All", "Admin", "Instructor"].map((tab) => (
             <TouchableOpacity
               key={tab}
               onPress={() => setActiveTab(tab)}
-              className={`pb-3 px-4 ${activeTab === tab ? 'border-b-2 border-purple-600' : ''}`}
+              className={`pb-3 px-4 ${
+                activeTab === tab ? "border-b-2 border-purple-600" : ""
+              }`}
             >
               <Text
                 className={`text-lg font-medium ${
-                  activeTab === tab ? 'text-purple-500' : 'text-gray-500'
+                  activeTab === tab ? "text-purple-500" : "text-gray-500"
                 }`}
               >
                 {tab}
@@ -110,7 +137,7 @@ const Notification = () => {
             <TouchableOpacity
               key={notification.id}
               className={`bg-white rounded-xl p-4 mb-4 shadow-sm ${
-                !notification.read ? 'border-l-4 border-blue-500' : ''
+                !notification.read ? "border-l-4 border-blue-500" : ""
               }`}
             >
               <View className="flex-row">
@@ -129,7 +156,9 @@ const Notification = () => {
                       <View className="w-2 h-2 rounded-full bg-blue-500" />
                     )}
                   </View>
-                  <Text className="text-gray-700 mt-1">{notification.description}</Text>
+                  <Text className="text-gray-700 mt-1">
+                    {notification.description}
+                  </Text>
                   <View className="flex-row justify-between items-center mt-3">
                     <Text className="text-gray-400 text-xs">{notification.time}</Text>
                     <TouchableOpacity>
@@ -154,11 +183,11 @@ const Notification = () => {
 
 const styles = StyleSheet.create({
   notificationContainer: {
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
