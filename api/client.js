@@ -2,7 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const apiClient = axios.create({
-  baseURL: 'https://wealthwise-api.onrender.com', // your base API URL
+  baseURL: 'https://wealthwise-api-k2g8.onrender.com', // your base API URL
   timeout: 10000,
 });
 

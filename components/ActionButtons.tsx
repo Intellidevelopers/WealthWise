@@ -12,7 +12,7 @@ const ActionButtons = () => {
       </Text>
 
       <View className="flex-row justify-between items-center mt-4">
-        <TouchableOpacity className="bg-purple-600 w-[50%] rounded-lg py-4 mr-4 items-center" onPress={() => navigation.navigate('Login' as never)}>
+        <TouchableOpacity className="bg-purple-600 w-[50%] rounded-lg py-4 mr-4 items-center" onPress={() => navigation.navigate('AllCategories' as never)}>
           <Text className="text-white font-medium">Let's start</Text>
         </TouchableOpacity>
 
