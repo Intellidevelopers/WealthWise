@@ -11,10 +11,12 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  GestureResponderEvent,
+  Animated,
+  Modal,
+  Pressable,
 } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialIcons';
-import { AntDesign, Feather, Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 import { jwtDecode } from 'jwt-decode';
@@ -29,10 +31,16 @@ import {
 } from '../api/auth.api';
 import io from 'socket.io-client';
 import apiClient from '../api/client';
+import * as Haptics from 'expo-haptics';
+import axios from 'axios';
+
+
+
 
 const ChatScreen = ({ route }: any) => {
   const { conversationId, participant } = route.params;
-  const conversationIdStr = typeof conversationId === 'string' ? conversationId : conversationId._id;
+  const conversationIdStr =
+    typeof conversationId === 'string' ? conversationId : conversationId._id;
 
   const navigation = useNavigation();
   const [messages, setMessages] = useState<any[]>([]);
@@ -46,6 +54,77 @@ const ChatScreen = ({ route }: any) => {
   const typingTimeoutRef = useRef<any>(null);
   const soundRef = useRef<Audio.Sound | null>(null);
 
+  // --- Delete modal state ---
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [selectedMessage, setSelectedMessage] = useState<any>(null);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+const handleLongPress = (message: any) => {
+  // Only allow deleting your own messages
+  if (message.sender?._id !== currentUserId) return;
+
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  setSelectedMessage(message);
+  setDeleteModalVisible(true);
+  fadeAnim.setValue(1); // instantly set opacity
+};
+
+
+  const closeModal = () => {
+    Animated.timing(fadeAnim, {
+      toValue: 0,
+      duration: 0,
+      useNativeDriver: true,
+    }).start(() => {
+      setDeleteModalVisible(false);
+      setSelectedMessage(null);
+    });
+  };
+
+const handleDelete = async () => {
+  if (!selectedMessage) return;
+
+  try {
+    // Get token from AsyncStorage
+    const stored = await AsyncStorage.getItem('auth-storage');
+    if (!stored) throw new Error('No token found');
+    const parsed = JSON.parse(stored);
+    const token = parsed?.state?.token;
+    if (!token) throw new Error('No token found');
+
+    // Call backend with Authorization header
+    await axios.delete(
+      `https://wealthwise-api-k2g8.onrender.com/api/messages/${selectedMessage._id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    // Remove from local state
+    setMessages((prev) =>
+      prev.filter((m) => m._id !== selectedMessage._id)
+    );
+
+    Toast.show({
+      type: 'success',
+      text1: 'Message deleted',
+    });
+
+    closeModal();
+  } catch (err: any) {
+    console.error('Delete failed:', err?.response?.data || err.message);
+    Toast.show({
+      type: 'error',
+      text1: 'Failed to delete message',
+    });
+  }
+};
+
+
+
+  // --- Existing useEffect hooks ---
   useEffect(() => {
     decodeToken();
     loadMessages();
@@ -115,7 +194,10 @@ const ChatScreen = ({ route }: any) => {
         return exists ? prev : [...prev, message];
       });
 
-      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 200);
+      setTimeout(
+        () => scrollViewRef.current?.scrollToEnd({ animated: true }),
+        200
+      );
     });
 
     socketRef.current.on('typing', ({ userId }: { userId: string }) => {
@@ -136,14 +218,20 @@ const ChatScreen = ({ route }: any) => {
       console.error('Fetch failed:', err?.response?.data || err.message);
     } finally {
       setLoading(false);
-      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 200);
+      setTimeout(
+        () => scrollViewRef.current?.scrollToEnd({ animated: true }),
+        200
+      );
     }
   };
 
   const handleSend = async () => {
     if (!messageText.trim()) return;
     try {
-      const newMessage = await sendMessageToConversation(conversationIdStr, messageText);
+      const newMessage = await sendMessageToConversation(
+        conversationIdStr,
+        messageText
+      );
       socketRef.current.emit('sendMessage', {
         conversationId: conversationIdStr,
         message: newMessage,
@@ -156,7 +244,10 @@ const ChatScreen = ({ route }: any) => {
         userId: currentUserId,
       });
 
-      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 200);
+      setTimeout(
+        () => scrollViewRef.current?.scrollToEnd({ animated: true }),
+        200
+      );
     } catch (err: any) {
       console.error('Send failed:', err?.response?.data || err.message);
     }
@@ -179,18 +270,22 @@ const ChatScreen = ({ route }: any) => {
     }, 1500);
   };
 
-const initiateVoiceCall = () => {
-  (navigation as any).navigate('VoiceCall', {
-    targetUserId: participant._id,
-    callerId: currentUserId,
-    callerName: `${participant.firstName} ${participant.lastName}`,
-  });
-};
-
+  const initiateVoiceCall = () => {
+    (navigation as any).navigate('VoiceCall', {
+      targetUserId: participant._id,
+      callerId: currentUserId,
+      callerName: `${participant.firstName} ${participant.lastName}`,
+    });
+  };
+  
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <View style={styles.container}>
+        {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -206,13 +301,15 @@ const initiateVoiceCall = () => {
             />
             <View>
               <Text style={styles.userName}>
-                {participant?.firstName || 'Unknown'} {participant?.lastName || ''}
+                {participant?.firstName || 'Unknown'}{' '}
+                {participant?.lastName || ''}
               </Text>
               <Text style={styles.status}>Online</Text>
             </View>
           </View>
         </View>
 
+        {/* Messages */}
         <ScrollView
           ref={scrollViewRef}
           showsVerticalScrollIndicator={false}
@@ -220,24 +317,41 @@ const initiateVoiceCall = () => {
           contentContainerStyle={styles.chatContent}
         >
           {loading ? (
-            <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 50 }} />
+            <ActivityIndicator
+              size="large"
+              color={colors.primary}
+              style={{ marginTop: 50 }}
+            />
           ) : messages.length === 0 ? (
-            <Text style={{ textAlign: 'center', marginTop: 40, color: '#666' }}>No messages yet</Text>
+            <Text
+              style={{ textAlign: 'center', marginTop: 40, color: '#666' }}
+            >
+              No messages yet
+            </Text>
           ) : (
             messages.map((message) => {
               const isMe = message.sender?._id === currentUserId;
               return (
-                <View
+                <TouchableOpacity
                   key={message._id}
+                  onLongPress={() => handleLongPress(message)}
+                  delayLongPress={1000} // 1s long press
                   style={[
                     styles.messageRow,
                     isMe ? styles.messageRowRight : styles.messageRowLeft,
                   ]}
                 >
-                  <View style={[styles.messageBubble, isMe ? styles.sent : styles.received]}>
-                    <Text style={{ color: isMe ? '#fff' : '#000' }}>{message.text}</Text>
+                  <View
+                    style={[
+                      styles.messageBubble,
+                      isMe ? styles.sent : styles.received,
+                    ]}
+                  >
+                    <Text style={{ color: isMe ? '#fff' : '#000' }}>
+                      {message.text}
+                    </Text>
                   </View>
-                </View>
+                </TouchableOpacity>
               );
             })
           )}
@@ -249,6 +363,29 @@ const initiateVoiceCall = () => {
           )}
         </ScrollView>
 
+        {/* Delete Modal */}
+        <Modal transparent visible={deleteModalVisible} animationType="fade">
+          <Pressable style={styles.modalOverlay} onPress={closeModal}>
+            <Animated.View
+              style={[
+                styles.deleteContainer,
+                { opacity: fadeAnim },
+              ]}
+            >
+              <Text style={{ marginVertical: 10, fontSize: 18, fontWeight: '600', textAlign: 'center' }}>Are you sure you want to delete this message?</Text>
+              <Text style={{ marginVertical: 10 }}>{selectedMessage?.text}</Text>
+
+              <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
+                <Text style={styles.deleteText}>Delete Message</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.cancelButton} onPress={closeModal}>
+                <Text style={styles.cancelText}>Cancel</Text>
+              </TouchableOpacity>
+            </Animated.View>
+          </Pressable>
+        </Modal>
+
+        {/* Input */}
         <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
@@ -285,11 +422,7 @@ const styles = StyleSheet.create({
   messageRow: { marginVertical: 6, width: '100%' },
   messageRowLeft: { alignItems: 'flex-start' },
   messageRowRight: { alignItems: 'flex-end' },
-  messageBubble: {
-    borderRadius: 18,
-    padding: 14,
-    maxWidth: '80%',
-  },
+  messageBubble: { borderRadius: 18, padding: 14, maxWidth: '80%' },
   sent: { backgroundColor: colors.primary },
   received: { backgroundColor: '#E5E5EA' },
   inputContainer: {
@@ -315,6 +448,32 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: 30,
   },
+
+  // --- Delete Modal ---
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  deleteContainer: {
+    width: 350,
+    borderRadius: 12,
+    padding: 20,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    alignItems: 'center',
+  },
+deleteButton: {
+    width: '100%',
+    padding: 12,
+    backgroundColor: 'red',
+    borderRadius: 8,
+    marginBottom: 10,
+  },
+  deleteText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  cancelButton: { width: '100%', padding: 12, borderRadius: 8, backgroundColor: '#ccc', marginVertical: 10 },
+  cancelText: { textAlign: 'center', fontWeight: '600' },
 });
+
 
 export default ChatScreen;
