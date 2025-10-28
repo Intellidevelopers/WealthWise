@@ -129,21 +129,21 @@ const handleSignup = async () => {
           className="flex-1 px-6 py-8"
           keyboardShouldPersistTaps="handled"
         >
-          <Image
-            source={require('../assets/icons/logo.png')}
-            resizeMode="contain"
-            style={{
-              width: 120,
-              height: 100,
-              marginBottom: -20,
-              alignSelf: 'center',
-            }}
-          />
+          <View className='flex-row items-center justify-between'>
+                  <Image
+                  source={require('../assets/icons/logo-light.png')}
+                  resizeMode="contain"
+                  style={{ width: 120, height: 100 }}
+                />
+                <TouchableOpacity className='bg-gray-100 py-2 w-40 items-center rounded-full' onPress={() => navigation.navigate('Login' as never)}>
+                  <Text className='font-semibold'>Sign in instead</Text>
+                </TouchableOpacity>
+                </View>
 
-          <Text className="text-center text-3xl font-bold text-black">
+          <Text className="text-3xl font-bold text-black">
             Get Started
           </Text>
-          <Text className="text-center text-gray-500 mb-8 text-base font-normal">
+          <Text className="text-gray-500 mb-8 text-base font-normal">
             by creating a free account.
           </Text>
 
@@ -245,17 +245,6 @@ const handleSignup = async () => {
               <Text className="text-white text-lg font-semibold">Signup</Text>
             )}
           </TouchableOpacity>
-
-          {/* Footer */}
-          <View className="flex-row justify-center">
-            <Text className="text-lg text-gray-600">Already a member? </Text>
-            <Text
-              className="text-purple-600 text-lg font-medium"
-              onPress={() => navigation.navigate('Login' as never)}
-            >
-              Log In
-            </Text>
-          </View>
         </ScrollView>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>

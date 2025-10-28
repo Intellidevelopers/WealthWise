@@ -16,6 +16,7 @@ import useAuthStore from '../store/auth.store';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types'; // adjust path to your type definitions
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { colors } from '../components/colors';
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');
@@ -74,14 +75,19 @@ const handleLogin = async () => {
 
   return (
     <ScrollView className="flex-1 bg-white px-6 py-8">
-      <Image
-        source={require('../assets/icons/logo.png')}
+      <View className='flex-row items-center justify-between'>
+        <Image
+        source={require('../assets/icons/logo-light.png')}
         resizeMode="contain"
-        style={{ width: 120, height: 100, marginBottom: -20, alignSelf: 'center' }}
+        style={{ width: 120, height: 100 }}
       />
+      <TouchableOpacity className='bg-gray-100 py-2 w-40 items-center rounded-full' onPress={() => navigation.navigate('Signup' as never)}>
+        <Text className='font-semibold'>Sign up instead</Text>
+      </TouchableOpacity>
+      </View>
 
-      <Text className="text-center text-3xl font-bold text-black">Welcome Back</Text>
-      <Text className="text-center text-gray-500 mb-8" style={{ fontSize: 16 }}>
+      <Text className="text-3xl font-bold text-black">Welcome Back</Text>
+      <Text className="text-gray-500 mb-8" style={{ fontSize: 16 }}>
         Sign in to your account.
       </Text>
 
@@ -112,6 +118,16 @@ const handleLogin = async () => {
         />
       </View>
 
+      {/* Forgot password */}
+      <TouchableOpacity
+        onPress={() => navigation.navigate('ForgotPassword' as never)}
+        className="mb-4 items-end"
+      >
+        <Text className="text-lg font-medium text-center" style={{ color: colors.primary }}>
+          Forgot Password?
+        </Text>
+      </TouchableOpacity>
+
       {/* Login Button */}
       <View style={{ marginTop: 20, flex: 1 }}>
        <TouchableOpacity
@@ -135,18 +151,6 @@ const handleLogin = async () => {
           <Text className="text-white text-lg font-semibold">Login</Text>
         )}
       </TouchableOpacity>
-
-
-        {/* Footer */}
-        <View className="flex-row justify-center">
-          <Text className="text-lg text-gray-600">Don't have an account? </Text>
-          <Text
-            className="text-purple-600 text-lg font-medium"
-            onPress={() => navigation.navigate('Signup' as never)}
-          >
-            Sign Up
-          </Text>
-        </View>
       </View>
     </ScrollView>
   );

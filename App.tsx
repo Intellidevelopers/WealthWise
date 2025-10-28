@@ -56,6 +56,9 @@ import Live from './screens/Live';
 import Personalization from './screens/Personalization';
 import PersonalizationScreen from './screens/PersonalizationScreen';
 import WriteReview from './screens/WriteReview';
+import ForgotPassword from './screens/ForgotPassword';
+import ForgotOtpVerify from './screens/ForgotOtpVerify';
+import CreateNewPassword from './screens/CreateNewPassword';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -141,6 +144,9 @@ if (!fontsLoaded || !initialRoute) {
             <Stack.Screen name="Personalization" component={Personalization} options={{ headerShown: false }} />
             <Stack.Screen name="PersonalizationScreen" component={PersonalizationScreen} options={{ headerShown: false }} />
             <Stack.Screen name="WriteReview" component={WriteReview} options={{ headerShown: false }} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPassword} options={{ headerShown: false }} />
+            <Stack.Screen name="ForgotOtpVerify" component={ForgotOtpVerify} options={{ headerShown: false }} />
+            <Stack.Screen name="CreateNewPassword" component={CreateNewPassword} options={{ headerShown: false }} />
 
           </Stack.Navigator>
         </NavigationContainer>

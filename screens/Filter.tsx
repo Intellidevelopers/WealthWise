@@ -15,6 +15,7 @@ import { useNavigation } from "@react-navigation/native";
 import { filterCourses, fetchCategories } from "../api/auth.api";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../types";
+import { colors } from "../components/colors";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'CourseDetails'>;
 
@@ -126,7 +127,7 @@ const Filter = () => {
       {/* Results */}
       <Text style={styles.label}>Results</Text>
       {loading ? (
-        <ActivityIndicator size="large" color="#9333ea" />
+        <ActivityIndicator size="large" color={colors.primary} />
       ) : results.length === 0 ? (
         <Text style={styles.noResult}>No courses found</Text>
       ) : (
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   categoryButtonActive: {
-    backgroundColor: "#9333ea",
+    backgroundColor: colors.primary,
   },
   categoryText: {
     fontSize: 14,
@@ -229,8 +230,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#9333ea",
-    padding: 12,
+    backgroundColor: colors.primary,
+    padding: 15,
     borderRadius: 10,
     marginVertical: 16,
   },

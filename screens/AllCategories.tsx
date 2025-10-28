@@ -10,7 +10,7 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import { AntDesign, Feather } from '@expo/vector-icons';
+import { AntDesign, Feather, MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { fetchCategories } from '../api/auth.api'; // Adjust the path as needed
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -75,8 +75,10 @@ const AllCategories = () => {
 
   return (
     <View className="flex-1 bg-gray-100 px-4 pt-16">
-      <Text className="text-3xl font-bold mb-4">All Categories</Text>
-
+    <TouchableOpacity className="flex-row items-center mb-6 gap-2" onPress={() => navigation.goBack()} >
+      <MaterialIcons name="arrow-back" size={28} color="#111827"/>
+      <Text className="text-3xl font-bold">All Categories</Text>
+    </TouchableOpacity>
       {/* Search Bar */}
       <View className="flex-row items-center bg-white px-3 h-14 rounded-xl mb-6">
         <TextInput

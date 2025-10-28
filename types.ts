@@ -115,5 +115,8 @@ WebViewScreen: {
   Live: undefined;
   Personalization: undefined;
   PersonalizationScreen: undefined;
-    WriteReview: { courseId: string; instructorId: string };
+  WriteReview: { courseId: string; instructorId: string };
+  ForgotPassword: undefined;
+  ForgotOtpVerify: { email: string };
+  CreateNewPassword: { email: string };
 };

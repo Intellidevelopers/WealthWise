@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
 // import CircularProgress from './CircularProgress';
 import { useNavigation } from '@react-navigation/native';
+import { colors } from './colors';
 
 const ActionButtons = () => {
   const navigation = useNavigation();
@@ -12,7 +13,10 @@ const ActionButtons = () => {
       </Text>
 
       <View className="flex-row justify-between items-center mt-4">
-        <TouchableOpacity className="bg-purple-600 w-[50%] rounded-lg py-4 mr-4 items-center" onPress={() => navigation.navigate('AllCategories' as never)}>
+        <TouchableOpacity className="w-[50%] rounded-lg py-4 mr-4 items-center" 
+        onPress={() => navigation.navigate('AllCategories' as never)}
+        style={{ backgroundColor: colors.primary }}
+        >
           <Text className="text-white font-medium">Let's start</Text>
         </TouchableOpacity>
 

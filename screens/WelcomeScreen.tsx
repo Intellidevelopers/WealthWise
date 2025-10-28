@@ -45,16 +45,12 @@ const WelcomeScreen = () => {
   }, [navigation, opacity, translateY]);
 
   return (
-    <View className='flex-1 items-center justify-center' style={{ backgroundColor: colors.white }}>
+    <View className='flex-1 items-center justify-center' style={{ backgroundColor: colors.primary }}>
       <Image
         source={require('../assets/icons/logo.png')}
         className='w-3/4 h-3/4'
         resizeMode='contain'
       />
-      <Text className='text-sm mb-6 px-4 rounded-full text-black'>
-        Unlock your earning power, one skill at a time.
-      </Text>
-      <ActivityIndicator size="large" color={colors.primary} />
     </View>
   )
 }

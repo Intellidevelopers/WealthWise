@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { View, TextInput, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { EvilIcons, Feather, Ionicons } from '@expo/vector-icons';
+import { colors } from './colors';
 
 interface SearchBarProps {
   onSearch?: (text: string) => void;
@@ -45,7 +46,9 @@ const SearchBar = ({ onSearch }: SearchBarProps) => {
       </View>
 
        {/* Filter button with a left margin */}
-      <TouchableOpacity className="ml-3 p-4 bg-purple-600 rounded-2xl" onPress={() => navigation.navigate('Filter' as never)}>
+      <TouchableOpacity className="ml-3 p-4 rounded-2xl" 
+      style={{ backgroundColor: colors.primary }}
+      onPress={() => navigation.navigate('Filter' as never)}>
         <Feather name="menu" size={20} color="#fff" />
       </TouchableOpacity>
     </View>

@@ -14,7 +14,7 @@ import {
   Feather,
   MaterialIcons,
 } from '@expo/vector-icons';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation, useFocusEffect, useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import HeaderComponent from '../../components/HeaderComponent';
 import { deleteAccount, fetchUserProfile } from '../../api/auth.api';
@@ -27,7 +27,6 @@ interface UserProfile {
   avatar: string;
 }
 
-// ✅ Row now supports a rightElement (Switch, Button, etc.)
 const Row = ({
   icon,
   label,
@@ -44,45 +43,57 @@ const Row = ({
   danger?: boolean;
   highlight?: boolean;
   rightElement?: React.ReactNode;
-}) => (
-  <TouchableOpacity
-    activeOpacity={0.8}
-    onPress={onPress}
-    disabled={!onPress && !!rightElement} // prevent press when using a Switch
-    className={`flex-row items-center px-4 py-6 ${
-      highlight ? 'bg-purple-600' : 'bg-white'
-    } ${danger ? '' : 'border-b border-gray-200'}`}
-  >
-    <View className="w-5">{icon}</View>
-    <Text
-      className={`flex-1 ml-3 ${
-        highlight
-          ? 'text-white font-medium'
-          : danger
-          ? 'text-red-500'
-          : 'text-gray-900'
-      }`}
+}) => {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={onPress}
+      disabled={!onPress && !!rightElement} // prevent press when using a Switch
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        paddingVertical: 20,
+        backgroundColor: highlight ? colors.primary : '#fff',
+        borderBottomWidth: danger ? 0 : 1,
+        borderBottomColor: danger ? 'transparent' : '#e5e7eb', // gray-200
+      }}
     >
-      {label}
-    </Text>
+      <View style={{ width: 20 }}>{icon}</View>
 
-    {/* ✅ Render right element if provided (e.g. Switch) */}
-    {rightElement ? (
-      rightElement
-    ) : (
-      <>
-        {value && <Text className="text-gray-500 mr-2">{value}</Text>}
-        {!highlight && (
-          <MaterialIcons
-            name="chevron-right"
-            size={18}
-            color={highlight ? '#fff' : colors.primary}
-          />
-        )}
-      </>
-    )}
-  </TouchableOpacity>
-);
+      <Text
+        style={{
+          flex: 1,
+          marginLeft: 12,
+          color: highlight ? '#fff' : danger ? '#ef4444' : '#111827',
+          fontWeight: highlight ? '600' : '400',
+        }}
+      >
+        {label}
+      </Text>
+
+      {/* ✅ Right element (like Switch) */}
+      {rightElement ? (
+        rightElement
+      ) : (
+        <>
+          {value && (
+            <Text style={{ color: '#6b7280', marginRight: 8 }}>{value}</Text>
+          )}
+          {!highlight && (
+            <MaterialIcons
+              name="chevron-right"
+              size={18}
+              color={highlight ? '#fff' : colors.primary}
+            />
+          )}
+        </>
+      )}
+    </TouchableOpacity>
+  );
+};
+
+
 
 const AccountScreen = () => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -143,7 +154,7 @@ const AccountScreen = () => {
           text: 'Logout',
           onPress: async () => {
             try {
-              await AsyncStorage.removeItem('auth-storage');
+              await AsyncStorage.removeItem('token');
               navigation.reset({
                 index: 0,
                 routes: [{ name: 'Login' as never }],

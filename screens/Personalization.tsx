@@ -67,6 +67,7 @@ const Personalization = ({ navigation }: any) => {
   const options = {
     interests: [
       "Web Development",
+      "Education",
       "Mobile App Development",
       "Game Development",
       "Blockchain & Web3",

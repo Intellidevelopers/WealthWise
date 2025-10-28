@@ -16,6 +16,7 @@ import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { submitReview } from "../api/auth.api";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../types";
+import { colors } from "../components/colors";
 
 type WriteReviewRouteProp = RouteProp<RootStackParamList, "WriteReview">;
 type WriteReviewNavProp = NativeStackNavigationProp<RootStackParamList, "WriteReview">;
@@ -133,12 +134,12 @@ const styles = StyleSheet.create({
     color: "#111827",
   },
   button: {
-    backgroundColor: "#9333ea",
+    backgroundColor: colors.primary,
     borderRadius: 30,
     marginTop: 30,
     paddingVertical: 15,
     alignItems: "center",
-    shadowColor: "#9333ea",
+    shadowColor: colors.primary,
     shadowOpacity: 0.3,
     shadowRadius: 6,
     elevation: 3,

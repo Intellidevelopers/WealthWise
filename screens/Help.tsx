@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native';
-import { Ionicons, Feather, MaterialIcons } from '@expo/vector-icons';
+import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Linking } from 'react-native';
+import { Feather, MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 const Help = () => {
@@ -12,11 +12,21 @@ const Help = () => {
     { question: 'How do I delete my account?', answer: 'Navigate to Account Settings > Delete Account.' },
   ];
 
+  const handleEmail = () => {
+    const email = 'devteamjtech@gmail.com';
+    Linking.openURL(`mailto:${email}?subject=Support Request&body=Hello, I need help with...`);
+  };
+
+  const handleWhatsApp = () => {
+    const phone = '+2348109263500'; // change to your business number
+    const message = 'Hello, I need help with my account.';
+    Linking.openURL(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`);
+  };
+
   return (
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        {/* Back Button */}
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <MaterialIcons name="arrow-back" size={24} color="#6b21a8" />
         </TouchableOpacity>
@@ -42,19 +52,15 @@ const Help = () => {
       {/* Quick Actions */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Quick Actions</Text>
-        <TouchableOpacity style={styles.actionButton}>
+
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#6b21a8' }]} onPress={handleEmail}>
           <Feather name="mail" size={20} color="#fff" />
           <Text style={styles.actionText}>Email Support</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#2563eb' }]}>
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#25D366' }]} onPress={handleWhatsApp}>
           <Feather name="message-circle" size={20} color="#fff" />
-          <Text style={styles.actionText}>Live Chat</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#10b981' }]}>
-          <Feather name="book-open" size={20} color="#fff" />
-          <Text style={styles.actionText}>View Tutorials</Text>
+          <Text style={styles.actionText}>WhatsApp Chat</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -82,7 +88,7 @@ const styles = StyleSheet.create({
     padding: 14,
     zIndex: 10,
     backgroundColor: '#f6f6',
-    borderRadius: 30
+    borderRadius: 30,
   },
   headerTitle: {
     fontSize: 24,
@@ -124,7 +130,6 @@ const styles = StyleSheet.create({
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#6b21a8',
     padding: 14,
     borderRadius: 12,
     marginBottom: 12,

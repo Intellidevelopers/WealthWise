@@ -18,6 +18,7 @@ import {
 import { RootStackParamList } from '../types';
 import moment from 'moment';
 import { getReviewsByCourse } from '../api/reviewApi';
+import SmartVideoPlayer from '../components/SmartVideoPlayer';
 
 type CourseDetailsRouteProp = RouteProp<RootStackParamList, 'CourseDetails'>;
 
@@ -181,19 +182,7 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
         <View className="mx-4 rounded-lg overflow-hidden" style={{ height: 240 }}>
           {isEnrolled ? (
             <>
-              <Video
-                source={{ uri: activeVideoUri || '' }}
-                useNativeControls
-                resizeMode={ResizeMode.COVER}
-                shouldPlay
-                onLoadStart={() => setIsLoading(true)}
-                onReadyForDisplay={() => setIsLoading(false)}
-                onError={(e) => {
-                  console.error('Video error:', e);
-                  setIsLoading(false);
-                }}
-                style={{ width: '100%', height: '100%' }}
-              />
+              <SmartVideoPlayer source={activeVideoUri || ""} />
 
               {playingLesson && (
                 <TouchableOpacity
@@ -234,7 +223,7 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
             <Text className="text-lg text-gray-900 font-bold">{course.title}</Text>
             <View className="flex-row items-center gap-2">
               <Feather name="clock" size={18} color="black" />
-              <Text className="text-md font-bold text-purple-500">
+              <Text className="text-md font-bold" style={{ color: colors.primary }}>
                 {moment(course.createdAt).format('MMMM D, YYYY')}
               </Text>
             </View>
@@ -260,9 +249,9 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
           textAlign: 'center',
           fontSize: 16,
           fontWeight: '600',
-          color: tab === t ? '#9333ea' : '#9ca3af', // purple or gray
+          color: tab === t ? colors.primary : '#9ca3af', // purple or gray
           borderBottomWidth: tab === t ? 2 : 0,
-          borderBottomColor: tab === t ? '#9333ea' : 'transparent',
+          borderBottomColor: tab === t ? colors.primary : 'transparent',
           paddingBottom: 6,
         }}
       >
@@ -283,7 +272,8 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
                   {isEnrolled ? (
                     <TouchableOpacity
                       onPress={() => setPlayingLesson(lesson)}
-                      className="w-12 h-12 bg-purple-600 rounded-full justify-center items-center"
+                      className="w-12 h-12 rounded-full justify-center items-center"
+                      style={{ backgroundColor: colors.primary }}
                     >
                       <MaterialIcons name="play-arrow" size={20} color="#fff" />
                     </TouchableOpacity>
@@ -298,7 +288,7 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
                     <Text className="text-sm text-gray-500 mt-1">{lesson.description}</Text>
                   </View>
 
-                  <Text className="text-sm text-purple-500 font-bold ml-auto">{lesson.duration}</Text>
+                  <Text className="text-sm font-bold ml-auto" style={{ color: colors.primary }}>{lesson.duration}</Text>
                 </View>
               ))
             )}
@@ -311,7 +301,7 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
               <View className="bg-gray-200 p-4 rounded-lg">
                 <View className="flex-row items-center justify-between">
                   <Image
-                    source={{ uri: instructor.avatar || 'https://i.pravatar.cc/150?u=fallback' }}
+                    source={{ uri: instructor.avatar }}
                     className="w-16 h-16 rounded-full"
                   />
                   <View className="ml-4">
@@ -331,7 +321,7 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
     })
   }
 >
-  <Text className='font-bold text-purple-600 border border-1 border-purple-600 p-2'>
+  <Text className='font-bold border border-1 p-2' style={{ color: colors.primary, borderColor: colors.primary }}>
     Write review
   </Text>
 </TouchableOpacity>
@@ -372,7 +362,7 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
         <>
           {/* ✅ Average rating */}
           <View className="flex-row items-center mb-3">
-            <Text className="text-4xl font-extrabold text-purple-600 mr-2">
+            <Text className="text-4xl font-extrabold mr-2" style={{ color: colors.primary }}>
               {(
                 reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length
               ).toFixed(1)}
@@ -406,7 +396,8 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
 
       {/* ✏️ Write review button */}
       <TouchableOpacity
-        className="bg-purple-600 rounded-full py-3 px-6 mt-2 self-start"
+        className="rounded-full py-3 px-6 mt-2 self-start"
+        style={{ backgroundColor: colors.primary }}
         onPress={() =>
           navigation.navigate("WriteReview", {
             courseId: course._id,
