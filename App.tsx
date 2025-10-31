@@ -59,6 +59,10 @@ import WriteReview from './screens/WriteReview';
 import ForgotPassword from './screens/ForgotPassword';
 import ForgotOtpVerify from './screens/ForgotOtpVerify';
 import CreateNewPassword from './screens/CreateNewPassword';
+import PaymentScreen from './screens/PaymentScreen';
+import PaymentSuccess from './screens/PaymentSuccess';
+import PaymentFailed from './screens/PaymentFailed';
+import { navigationRef } from './utils/navigationRef';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -97,7 +101,7 @@ if (!fontsLoaded || !initialRoute) {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <NetworkProvider>
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef}>
           <Stack.Navigator
             screenOptions={{
               headerStyle: { backgroundColor: colors.primary },
@@ -147,6 +151,9 @@ if (!fontsLoaded || !initialRoute) {
             <Stack.Screen name="ForgotPassword" component={ForgotPassword} options={{ headerShown: false }} />
             <Stack.Screen name="ForgotOtpVerify" component={ForgotOtpVerify} options={{ headerShown: false }} />
             <Stack.Screen name="CreateNewPassword" component={CreateNewPassword} options={{ headerShown: false }} />
+            <Stack.Screen name="PaymentScreen" component={PaymentScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="PaymentSuccess" component={PaymentSuccess} options={{ headerShown: false }} />
+            <Stack.Screen name="PaymentFailed" component={PaymentFailed} options={{ headerShown: false }} />
 
           </Stack.Navigator>
         </NavigationContainer>

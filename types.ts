@@ -119,4 +119,7 @@ WebViewScreen: {
   ForgotPassword: undefined;
   ForgotOtpVerify: { email: string };
   CreateNewPassword: { email: string };
+  PaymentScreen: { paymentUrl: string; courseId: string, title: string };
+  PaymentSuccess: { courseId: string };
+  PaymentFailed: { courseId: string };
 };

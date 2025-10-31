@@ -19,6 +19,7 @@ import { RootStackParamList } from '../types';
 import moment from 'moment';
 import { getReviewsByCourse } from '../api/reviewApi';
 import SmartVideoPlayer from '../components/SmartVideoPlayer';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type CourseDetailsRouteProp = RouteProp<RootStackParamList, 'CourseDetails'>;
 
@@ -205,7 +206,7 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
                 onPress={() => setShowEnrollModal(true)}
               >
                 <View className="w-14 h-14 rounded-full bg-purple-600 bg-opacity-60 justify-center items-center">
-                  <Ionicons name="play" size={30} color="#FFF" />
+                  <MaterialIcons name="play-arrow" size={30} color="#FFF" />
                 </View>
                 <Text className="text-white mt-2 text-sm font-semibold">Enroll to watch</Text>
               </TouchableOpacity>
@@ -475,22 +476,37 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
             isEnrolled ? 'bg-gray-400' : 'bg-purple-600'
           }`}
           onPress={async () => {
-            if (isEnrolled) return;
-            try {
-              setIsLoading(true);
-              const res = await enrollInCourse(course._id);
-              if (res?.enrollment?.paid) {
-                setIsEnrolled(true);
-                setShowSuccessModal(true);
-              } else {
-                setShowPaymentModal(true);
-              }
-            } catch (err) {
-              console.error('Enrollment failed:', err);
-            } finally {
-              setIsLoading(false);
-            }
-          }}
+  if (isEnrolled) return;
+  try {
+    setIsLoading(true);
+    const token = await AsyncStorage.getItem('token'); // ← now using AsyncStorage only
+    
+    const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/payment/pay`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`, // replace with actual user token
+      },
+      body: JSON.stringify({ courseId: course._id }),
+    });
+
+    const data = await response.json();
+    if (response.ok && data.link) {
+      navigation.navigate("PaymentScreen", {
+        paymentUrl: data.link,
+        courseId: course._id,
+        title: course.title,
+      });
+    } else {
+      alert("Unable to start payment. Please try again.");
+    }
+  } catch (error) {
+    console.error("Payment error:", error);
+  } finally {
+    setIsLoading(false);
+  }
+}}
+
         >
           {isLoading ? (
             <ActivityIndicator size="small" color="#fff" />
@@ -514,7 +530,7 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
       {showSuccessModal && (
         <View style={styles.overlay}>
           <View className="bg-white p-6 rounded-2xl w-3/4 items-center">
-            <Ionicons name="checkmark-circle" size={60} color="green" />
+            <MaterialIcons name="check" size={60} color="green" />
             <Text className="text-xl font-semibold text-center my-4 text-gray-800">
               Course Enrolled Successfully!
             </Text>
@@ -531,7 +547,7 @@ const [reviewsLoading, setReviewsLoading] = useState(false);
       {showEnrollModal && (
         <View style={styles.overlay}>
           <View style={styles.modal}>
-            <Ionicons name="lock-closed" size={50} color="#a855f7" />
+            <MaterialIcons name="lock" size={50} color="#a855f7" />
             <Text style={styles.title}>
               Enroll in this course to access the video content.
             </Text>
@@ -556,9 +572,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.53)',
   },
   modal: {
-    width: '80%',
+    width: '90%',
     backgroundColor: 'white',
-    borderRadius: 20,
+    borderRadius: 8,
     padding: 24,
     alignItems: 'center',
     shadowColor: '#000',
