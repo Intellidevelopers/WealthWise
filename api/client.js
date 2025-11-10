@@ -3,12 +3,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { navigationRef } from '../utils/navigationRef'; // we'll create this next
 import Toast from 'react-native-toast-message';
 
+const BASE_URL = 'https://840bb4bdde45.ngrok-free.app'
+const Server_Url = 'https://wealthwise-api-k2g8.onrender.com'
+
 const apiClient = axios.create({
-  baseURL: 'https://wealthwise-api-k2g8.onrender.com',
+  baseURL: BASE_URL,
   timeout: 10000,
 });
 
-// 🔹 Automatically attach token to every request
 apiClient.interceptors.request.use(
   async (config) => {
     try {
