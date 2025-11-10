@@ -1,0 +1,5 @@
+Card Number: 5531 8866 5214 2950
+Expiry: 09/32
+CVC: 564
+PIN: 3310  (when asked)
+OTP: 12345 (when asked)
