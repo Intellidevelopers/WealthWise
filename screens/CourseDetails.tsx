@@ -123,44 +123,59 @@ const CourseDetails = () => {
   };
 
   const handleEnroll = async () => {
-    setIsLoading(true);
-    try {
-      const result = await PaymentService.payForCourse(course._id);
+  setIsLoading(true);
+  try {
+    const result = await PaymentService.payForCourse(course._id);
 
-      if (!result.success) {
-        return;
-      }
-
-      await WebBrowser.openBrowserAsync(result.link);
-
-      setIsConfirmingPayment(true);
-
-      const enrolled = await PaymentService.waitForEnrollment(course._id);
-
-      setIsConfirmingPayment(false);
-
-      if (enrolled) {
-        setIsEnrolled(true);
-        setShowEnrollModal(false);
-        setShowSuccessModal(true);
+    if (!result.success) {
+      if (result.reason === "instructor_not_setup") {
+        Toast.show({
+          type: "error",
+          text1: "Payment unavailable",
+          text2: result.message || "Instructor has no account number set up",
+        });
       } else {
         Toast.show({
           type: "error",
-          text1: "Payment not completed",
-          text2: "Your payment was not completed or failed. Please try again.",
+          text1: "Payment failed",
+          text2: result.message || "Please try again.",
         });
       }
-    } catch (err) {
-      console.error("Payment process failed:", err);
+      return;
+    }
+
+    // Open Flutterwave link
+    await WebBrowser.openBrowserAsync(result.link);
+
+    setIsConfirmingPayment(true);
+
+    // Poll until enrollment confirmed or timeout
+    const enrolled = await PaymentService.waitForEnrollment(course._id);
+
+    setIsConfirmingPayment(false);
+
+    if (enrolled) {
+      setIsEnrolled(true);
+      setShowEnrollModal(false);
+      setShowSuccessModal(true);
+    } else {
       Toast.show({
         type: "error",
-        text1: "Payment error",
-        text2: "Please try again.",
+        text1: "Payment not completed",
+        text2: "Your payment was not completed or failed. Please try again.",
       });
-    } finally {
-      setIsLoading(false);
     }
-  };
+  } catch (err) {
+    console.error("Payment process failed:", err);
+    Toast.show({
+      type: "error",
+      text1: "Payment error",
+      text2: "Please try again.",
+    });
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   const activeVideoUri = isEnrolled ? (playingLesson?.video || course.video) : null;
 
