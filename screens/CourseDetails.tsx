@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
-  View, Text, ScrollView, Image, TouchableOpacity,
+  View, Text, ScrollView,  TouchableOpacity,
   ActivityIndicator, StyleSheet
 } from 'react-native';
 import { Feather, MaterialIcons } from '@expo/vector-icons';

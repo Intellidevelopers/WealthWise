@@ -1,13 +1,13 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { navigationRef } from '../utils/navigationRef'; // we'll create this next
+import { navigationRef } from '../utils/navigationRef'; 
 import Toast from 'react-native-toast-message';
 
-const BASE_URL = 'https://840bb4bdde45.ngrok-free.app'
+const BASE_URL = 'https://990ec0448688.ngrok-free.app'
 const Server_Url = 'https://wealthwise-api-k2g8.onrender.com'
 
 const apiClient = axios.create({
-  baseURL: BASE_URL,
+  baseURL: Server_Url,
   timeout: 10000,
 });
 
