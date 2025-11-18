@@ -110,7 +110,7 @@ const loadData = async () => {
               ? { uri: item.participant.avatar }
               : require('../../assets/images/user.png') // local fallback
           }
-          className="w-12 h-12 rounded-full"
+          className="w-16 h-16 rounded-full"
         />
 
       <View className="flex-1 ml-3">

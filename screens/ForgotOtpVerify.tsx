@@ -41,7 +41,7 @@ const ForgotOtpVerify = () => {
 
     try {
       setLoading(true);
-      const res = await axios.post(`https://wealthwise-api-k2g8.onrender.com/api/auth/student/verify-otp`, {
+      const res = await axios.post(`http://wealthwiseedu.com/api/auth/student/verify-otp`, {
         email,
         otp: otpCode,
       });
@@ -69,7 +69,7 @@ const ForgotOtpVerify = () => {
     if (timer > 0) return; // prevent spam
     try {
       setResending(true);
-      const res = await axios.post(`https://wealthwise-api-k2g8.onrender.com/api/auth/student/resend-otp`, {
+      const res = await axios.post(`http://wealthwiseedu.com/api/auth/student/resend-otp`, {
         email,
       });
 

@@ -40,7 +40,7 @@ const EmailVerify = () => {
 
     try {
       setLoading(true); // 🔹 Start loading
-      const res = await axios.post(`https://wealthwise-api-k2g8.onrender.com/api/auth/verify-otp`, {
+      const res = await axios.post(`http://wealthwiseedu.com/api/auth/verify-otp`, {
         email,
         otp: otpCode,
       });

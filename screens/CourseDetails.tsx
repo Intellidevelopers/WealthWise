@@ -84,11 +84,19 @@ const CourseDetails = () => {
           setIsScreenLoading(false);
           setReviewsLoading(false);
         }
+        const reviewData = await getReviewsByCourse(course._id);
+console.log('Reviews fetched:', reviewData);
+setReviews(reviewData.reviews || []);
+
       };
+
+      
 
       loadCourseDetails();
     }, [course._id])
   );
+
+  
 
   const handleStartChat = async () => {
     if (!instructor?._id) return;
@@ -285,10 +293,156 @@ const CourseDetails = () => {
           </View>
         )}
 
-        {tab === 'Description' && (
-          <Text style={{ lineHeight: 25 }} className="px-4 mt-6 text-md text-gray-500 leading-6">
-            {course.description || 'No description available.'}
-          </Text>
+        {tab === 'Author' ? (
+                  instructor ? (
+                    <View className="px-4 pt-4">
+                      <View className="bg-gray-200 p-4 rounded-lg">
+                        <View className="flex-row items-center">
+                          {/* fallback avatar */}
+                          <Image
+                            source={{ uri: instructor.avatar || 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y' }}
+                            className="w-16 h-16 rounded-full"
+                          />
+                          <View className="ml-4">
+                            <Text className="text-lg font-semibold text-gray-800">
+                              {instructor.firstName} {instructor.lastName}
+                            </Text>
+                            <Text className="text-sm text-gray-600 mt-1">{instructor.email}</Text>
+                            <Text className="text-xs text-gray-500 mt-2">
+                              Joined: {new Date(instructor.createdAt).toDateString()}
+                            </Text>
+                          </View>
+        
+                        </View>
+                      </View>
+        
+                      <View className="mt-4 bg-white rounded-2xl p-5">
+                        <Text className="text-xl font-semibold text-gray-900 mb-2">Instructor Details</Text>
+                        <Text className="text-sm text-gray-500">Specialization</Text>
+                        <Text className="text-base text-gray-800 mt-1 mb-3">
+                          {instructor.specialization || 'N/A'}
+                        </Text>
+                        <Text className="text-sm text-gray-500">Bio</Text>
+                        <Text className="text-base text-gray-800 mt-1">
+                          {instructor.bio || 'No bio available'}
+                        </Text>
+                      </View>
+                    </View>
+                  ) : (
+                    <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 30 }} />
+                  )
+                ) : tab === 'Description' ? (
+                  <Text style={{ lineHeight: 25 }} className="px-4 mt-6 text-md text-gray-500 leading-6">
+                    {course.description || 'No description available.'}
+                  </Text>
+                ) : tab === 'Reviews' && (
+          <View className="px-4 pt-4 pb-10">
+            {/* ⭐ Overall Rating Section */}
+            <View className="bg-white rounded-2xl p-5 mb-5 shadow-sm mb-4">
+              <Text className="text-xl font-bold text-gray-800 mb-2">Student Reviews</Text>
+        
+              {reviewsLoading ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : reviews.length === 0 ? (
+                <Text className="text-gray-500 text-sm mt-2">No reviews yet.</Text>
+              ) : (
+                <>
+                  {/* ✅ Average rating */}
+                  <View className="flex-row items-center mb-3">
+                    <Text className="text-4xl font-extrabold mr-2" style={{ color: colors.primary }}>
+                      {(
+                        reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length
+                      ).toFixed(1)}
+                    </Text>
+        
+                    <View className="flex-row items-center">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <MaterialIcons
+                          key={star}
+                          name={
+                            star <=
+                            Math.round(
+                              reviews.reduce((acc, r) => acc + r.rating, 0) /
+                                reviews.length
+                            )
+                              ? "star"
+                              : "star-outline"
+                          }
+                          size={22}
+                          color="#fbbf24"
+                        />
+                      ))}
+                    </View>
+                  </View>
+        
+                  <Text className="text-gray-500 text-sm mb-3">
+                    {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+                  </Text>
+                </>
+              )}
+        
+              {/* ✏️ Write review button */}
+              <TouchableOpacity
+                className="rounded-full py-3 px-6 mt-2 self-start"
+                style={{ backgroundColor: colors.primary }}
+                onPress={() =>
+                  navigation.navigate("WriteReview", {
+                    courseId: course._id,
+                    instructorId: instructor?._id || course.instructor?._id,
+                  })
+                }
+              >
+                <Text className="text-white font-semibold">Write a Review</Text>
+              </TouchableOpacity>
+            </View>
+        
+            {/* 💬 Review List */}
+            {!reviewsLoading &&
+              reviews.map((rev) => (
+                <View
+                  key={rev._id}
+                  className="bg-white rounded-2xl p-4 mb-4 shadow-sm flex-row"
+                >
+                  {rev.student?.avatar ? (
+                    <Image
+                      source={{ uri: rev.student.avatar }}
+                      className="w-12 h-12 rounded-full mr-4"
+                    />
+                  ) : (
+                    <View className="w-12 h-12 rounded-full bg-purple-200 justify-center items-center mr-4">
+                      <Text className="text-purple-700 font-bold text-lg">
+                        {rev.student?.firstName?.[0]}
+                        {rev.student?.lastName?.[0]}
+                      </Text>
+                    </View>
+                  )}
+        
+                  <View className="flex-1">
+                    <View className="flex-row items-center justify-between">
+                      <Text className="font-semibold text-gray-800">
+                        {rev.student?.firstName} {rev.student?.lastName}
+                      </Text>
+                      <Text className="text-xs text-gray-400">
+                        {moment(rev.createdAt).fromNow()}
+                      </Text>
+                    </View>
+        
+                    <View className="flex-row mt-1 mb-1">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <MaterialIcons
+                          key={s}
+                          name={s <= rev.rating ? "star" : "star-outline"}
+                          size={16}
+                          color="#fbbf24"
+                        />
+                      ))}
+                    </View>
+        
+                    <Text className="text-gray-600 text-sm">{rev.comment}</Text>
+                  </View>
+                </View>
+              ))}
+          </View>
         )}
       </ScrollView>
 
