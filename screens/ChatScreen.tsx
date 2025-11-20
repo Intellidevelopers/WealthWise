@@ -94,7 +94,7 @@ const handleDelete = async () => {
 
     // Call backend with Authorization header
     await axios.delete(
-      `https://wealthwise-api-k2g8.onrender.com/api/messages/${selectedMessage._id}`,
+      `http://wealthwiseedu.com/api/messages/${selectedMessage._id}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,

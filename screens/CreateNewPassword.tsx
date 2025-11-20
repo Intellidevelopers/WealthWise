@@ -48,7 +48,7 @@ const CreateNewPassword = () => {
 
     try {
       setLoading(true);
-      const res = await axios.post(`https://wealthwise-api-k2g8.onrender.com/api/auth/student/create-password`, {
+      const res = await axios.post(`http://wealthwiseedu.com/api/auth/student/create-password`, {
         email,
         newPassword,
         confirmPassword,

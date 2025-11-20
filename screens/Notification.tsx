@@ -57,7 +57,7 @@ const Notification = () => {
         console.log("📦 Token loaded:", token.slice(0, 15) + "...");
 
         const res = await axios.get(
-          "https://wealthwise-api-k2g8.onrender.com/api/notifications",
+          "http://wealthwiseedu.com/api/notifications",
           {
             headers: { Authorization: `Bearer ${token}` },
           }

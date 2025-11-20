@@ -3,8 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { navigationRef } from '../utils/navigationRef'; 
 import Toast from 'react-native-toast-message';
 
-
-const Server_Url = 'http://wealthwiseedu.com/'
+const BASE_URL = 'http://wealthwiseedu.com'
+// const BASE_URL = 'https://840bb4bdde45.ngrok-free.app'
+// const Server_Url = 'http://wealthwiseedu.com'
 
 const apiClient = axios.create({
   baseURL: Server_Url,

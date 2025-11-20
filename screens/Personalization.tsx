@@ -45,7 +45,7 @@ const Personalization = ({ navigation }: any) => {
       }
 
       const response = await axios.post(
-        "https://wealthwise-api-k2g8.onrender.com/api/auth/personalization",
+        "http://wealthwiseedu.com/api/auth/personalization",
         formData,
         { headers: { Authorization: `Bearer ${token}` } }
       );
