@@ -1,5 +1,5 @@
 // src/api/reviewApi.js
-import apiClient from "../api/client"; // centralized client with token
+import apiClient from "../api/client"; 
 
 export const submitReview = async (data) => {
   console.log("🚀 Sending review payload:", data);

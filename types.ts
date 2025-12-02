@@ -44,7 +44,7 @@ export type RootStackParamList = {
   Login: undefined; 
   EmailVerify: { email: string }; 
   Info: undefined;
-  Main: undefined; // This will be your bottom tab navigator
+  Main: undefined; 
   CourseDetails: {
      course: Course 
      courseId: string;

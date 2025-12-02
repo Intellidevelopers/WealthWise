@@ -14,9 +14,10 @@ import Toast from 'react-native-toast-message';
 import axios from 'axios';
 import useAuthStore from '../store/auth.store';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../types'; // adjust path to your type definitions
+import { RootStackParamList } from '../types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from '../components/colors';
+import { login } from '../api/auth.api'
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');
@@ -27,63 +28,62 @@ const LoginScreen = () => {
 
   const canLogin = email.trim().length > 0 && password.trim().length > 0;
 
-const handleLogin = async () => {
-  setLoading(true);
-  try {
-    const res = await axios.post(`http://wealthwiseedu.com/api/auth/login`, {
-      email,
-      password,
-      role: 'student',
-    });
+  const handleLogin = async () => {
+    setLoading(true);
+    try {
+      const res = await login(
+        email,
+        password,
+      );
 
-    const { token, user } = res.data;
+      const { token, user } = res;
 
-    // ✅ Save token & user to AsyncStorage
-    await AsyncStorage.setItem('token', token);
-    await AsyncStorage.setItem('user', JSON.stringify(user));
+      // ✅ Save token & user to AsyncStorage
+      await AsyncStorage.setItem('token', token);
+      await AsyncStorage.setItem('user', JSON.stringify(user));
 
-    // ✅ Also update Zustand (if you’re syncing)
-    setAuthData(user, token);
+      // ✅ Also update Zustand (if you’re syncing)
+      setAuthData(user, token);
 
-    Toast.show({
-      type: 'success',
-      text1: 'Login Successful',
-      text2: `Welcome back, ${user.firstName}`,
-    });
+      Toast.show({
+        type: 'success',
+        text1: 'Login Successful',
+        text2: `Welcome back, ${user.firstName}`,
+      });
 
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Main' }], // reset stack so user can’t go back to login
-    });
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Main' }], 
+      });
 
-  } catch (error: any) {
-    const msg =
-      error?.response?.data?.message ||
-      error?.response?.data?.error ||
-      'Login failed. Please try again.';
+    } catch (error: any) {
+      const msg =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        'Login failed. Please try again.';
 
-    Toast.show({
-      type: 'error',
-      text1: 'Login Failed',
-      text2: msg,
-    });
-  } finally {
-    setLoading(false);
-  }
-};
+      Toast.show({
+        type: 'error',
+        text1: 'Login Failed',
+        text2: msg,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
   return (
     <ScrollView className="flex-1 bg-white px-6 py-8">
       <View className='flex-row items-center justify-between'>
         <Image
-        source={require('../assets/icons/logo-light.png')}
-        resizeMode="contain"
-        style={{ width: 120, height: 100 }}
-      />
-      <TouchableOpacity className='bg-gray-100 py-2 w-40 items-center rounded-full' onPress={() => navigation.navigate('Signup' as never)}>
-        <Text className='font-semibold'>Sign up instead</Text>
-      </TouchableOpacity>
+          source={require('../assets/icons/logo-light.png')}
+          resizeMode="contain"
+          style={{ width: 120, height: 100 }}
+        />
+        <TouchableOpacity className='bg-gray-100 py-2 w-40 items-center rounded-full' onPress={() => navigation.navigate('Signup' as never)}>
+          <Text className='font-semibold'>Sign up instead</Text>
+        </TouchableOpacity>
       </View>
 
       <Text className="text-3xl font-bold text-black">Welcome Back</Text>
@@ -130,27 +130,26 @@ const handleLogin = async () => {
 
       {/* Login Button */}
       <View style={{ marginTop: 20, flex: 1 }}>
-       <TouchableOpacity
-        activeOpacity={0.8}
-        disabled={!canLogin || loading}
-        onPress={handleLogin}
-        className={`flex-row justify-center mb-6 rounded-lg py-4 items-center ${
-          canLogin ? 'bg-purple-600' : 'bg-purple-600 opacity-50'
-        }`}
-        style={{
-          elevation: 2,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.25,
-          shadowRadius: 3.84,
-        }}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text className="text-white text-lg font-semibold">Login</Text>
-        )}
-      </TouchableOpacity>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          disabled={!canLogin || loading}
+          onPress={handleLogin}
+          className={`flex-row justify-center mb-6 rounded-lg py-4 items-center ${canLogin ? 'bg-purple-600' : 'bg-purple-600 opacity-50'
+            }`}
+          style={{
+            elevation: 2,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.25,
+            shadowRadius: 3.84,
+          }}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text className="text-white text-lg font-semibold">Login</Text>
+          )}
+        </TouchableOpacity>
       </View>
     </ScrollView>
   );
