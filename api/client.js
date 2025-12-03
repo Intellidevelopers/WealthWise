@@ -1,17 +1,17 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { navigationRef } from '../utils/navigationRef'; // we'll create this next
+import { navigationRef } from '../utils/navigationRef';
 import Toast from 'react-native-toast-message';
 
-const BASE_URL = 'http://wealthwiseedu.com'
-// const BASE_URL = 'https://840bb4bdde45.ngrok-free.app'
-// const Server_Url = 'http://wealthwiseedu.com'
+//const BASE_URL = 'https://9766d0e8c6b2.ngrok-free.app'
+const BASE_URL = 'https://wealthwiseedu.com';
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
   timeout: 10000,
 });
 
+// 🔹 Log outgoing requests & attach token
 apiClient.interceptors.request.use(
   async (config) => {
     try {
@@ -25,30 +25,41 @@ apiClient.interceptors.request.use(
       return config;
     }
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    console.error('❌ Request error:', error);
+    return Promise.reject(error);
+  }
 );
 
-// 🔹 Handle expired/invalid token globally
+// 🔹 Log responses & handle expired token
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    return response;
+  },
   async (error) => {
-    if (error.response && error.response.status === 401) {
-      console.log('🔴 Token expired or invalid — redirecting to Login...');
-
-      // Remove token from AsyncStorage
-      await AsyncStorage.removeItem('token');
-
-      // Optional: show toast before redirect
-      Toast.show({
-        type: 'error',
-        text1: 'Session expired',
-        text2: 'Please log in again',
+    if (error.response) {
+      console.error('❌ Response error:', {
+        url: error.config.url,
+        status: error.response.status,
+        data: error.response.data,
       });
 
-      // Navigate to Login screen (if navigation is ready)
-      if (navigationRef.isReady()) {
-        navigationRef.navigate('Login');
+      if (error.response.status === 401) {
+        console.log('🔴 Token expired or invalid — redirecting to Login...');
+        await AsyncStorage.removeItem('token');
+
+        Toast.show({
+          type: 'error',
+          text1: 'Session expired',
+          text2: 'Please log in again',
+        });
+
+        if (navigationRef.isReady()) {
+          navigationRef.navigate('Login');
+        }
       }
+    } else {
+      console.error('❌ Network / Unknown error:', error.message);
     }
 
     return Promise.reject(error);

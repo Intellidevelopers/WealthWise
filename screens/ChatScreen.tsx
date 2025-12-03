@@ -59,15 +59,15 @@ const ChatScreen = ({ route }: any) => {
   const [selectedMessage, setSelectedMessage] = useState<any>(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
-const handleLongPress = (message: any) => {
-  // Only allow deleting your own messages
-  if (message.sender?._id !== currentUserId) return;
+  const handleLongPress = (message: any) => {
+    // Only allow deleting your own messages
+    if (message.sender?._id !== currentUserId) return;
 
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  setSelectedMessage(message);
-  setDeleteModalVisible(true);
-  fadeAnim.setValue(1); // instantly set opacity
-};
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setSelectedMessage(message);
+    setDeleteModalVisible(true);
+    fadeAnim.setValue(1); // instantly set opacity
+  };
 
 
   const closeModal = () => {
@@ -81,46 +81,32 @@ const handleLongPress = (message: any) => {
     });
   };
 
-const handleDelete = async () => {
-  if (!selectedMessage) return;
+  const handleDelete = async () => {
+    if (!selectedMessage) return;
 
-  try {
-    // Get token from AsyncStorage
-    const stored = await AsyncStorage.getItem('auth-storage');
-    if (!stored) throw new Error('No token found');
-    const parsed = JSON.parse(stored);
-    const token = parsed?.state?.token;
-    if (!token) throw new Error('No token found');
+    try {
+      // Use apiClient which handles base URL and headers
+      await apiClient.delete(`/api/messages/${selectedMessage._id}`);
 
-    // Call backend with Authorization header
-    await axios.delete(
-      `http://wealthwiseedu.com/api/messages/${selectedMessage._id}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+      // Remove from local state
+      setMessages((prev) =>
+        prev.filter((m) => m._id !== selectedMessage._id)
+      );
 
-    // Remove from local state
-    setMessages((prev) =>
-      prev.filter((m) => m._id !== selectedMessage._id)
-    );
+      Toast.show({
+        type: 'success',
+        text1: 'Message deleted',
+      });
 
-    Toast.show({
-      type: 'success',
-      text1: 'Message deleted',
-    });
-
-    closeModal();
-  } catch (err: any) {
-    console.error('Delete failed:', err?.response?.data || err.message);
-    Toast.show({
-      type: 'error',
-      text1: 'Failed to delete message',
-    });
-  }
-};
+      closeModal();
+    } catch (err: any) {
+      console.error('Delete failed:', err?.response?.data || err.message);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to delete message',
+      });
+    }
+  };
 
 
 
@@ -277,7 +263,7 @@ const handleDelete = async () => {
       callerName: `${participant.firstName} ${participant.lastName}`,
     });
   };
-  
+
 
   return (
     <KeyboardAvoidingView
@@ -463,7 +449,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.95)',
     alignItems: 'center',
   },
-deleteButton: {
+  deleteButton: {
     width: '100%',
     padding: 12,
     backgroundColor: 'red',

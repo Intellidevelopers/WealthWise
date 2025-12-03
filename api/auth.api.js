@@ -185,14 +185,7 @@ export const submitQuizResult = async (quizId, answers) => {
 };
 
 export const fetchQuizByCourse = async (courseId) => {
-  const token = await AsyncStorage.getItem('token');
-
-  const res = await apiClient.post(
-    '/quiz/by-course',
-    { courseId },
-    { headers: { Authorization: `Bearer ${token}` } }
-  );
-
+  const res = await apiClient.get(`/api/quizzes/course/${courseId}`);
   return res.data;
 };
 

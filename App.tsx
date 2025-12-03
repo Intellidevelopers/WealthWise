@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import Toast from 'react-native-toast-message';
+import './global.css';
 
 
 import { RootStackParamList } from './types';
@@ -78,24 +79,24 @@ export default function App() {
     Black: require('./assets/fonts/Poppins-Black.ttf'),
   });
 
-const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | null>(null);
+  const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | null>(null);
 
 
-useEffect(() => {
-  const checkOnboardingStatus = async () => {
-    const seen = await AsyncStorage.getItem('hasSeenOnboarding');
-    setInitialRoute(seen === 'true' ? 'Welcome' : 'Onboarding');
-  };
-  checkOnboardingStatus();
-}, []);
+  useEffect(() => {
+    const checkOnboardingStatus = async () => {
+      const seen = await AsyncStorage.getItem('hasSeenOnboarding');
+      setInitialRoute(seen === 'true' ? 'Welcome' : 'Onboarding');
+    };
+    checkOnboardingStatus();
+  }, []);
 
-if (!fontsLoaded || !initialRoute) {
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text>Loading...</Text>
-    </View>
-  );
-}
+  if (!fontsLoaded || !initialRoute) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
 
 
   return (
@@ -103,6 +104,7 @@ if (!fontsLoaded || !initialRoute) {
       <NetworkProvider>
         <NavigationContainer ref={navigationRef}>
           <Stack.Navigator
+            initialRouteName={initialRoute}
             screenOptions={{
               headerStyle: { backgroundColor: colors.primary },
               headerTintColor: '#fff',
