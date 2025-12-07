@@ -17,7 +17,7 @@ const LMSBannerLabel = () => {
       <View style={styles.card}>
         {/* Left Section: Texts */}
         <View style={styles.textContainer}>
-          <Text style={styles.title}>Learn Anytime, Anywhere 📱</Text>
+          <Text style={styles.title}>Learn Anytime, Anywhere</Text>
           <Text style={styles.subtitle}>
             Explore premium courses from expert instructors and grow your skills today.
           </Text>
@@ -67,13 +67,14 @@ const styles = StyleSheet.create({
   title: {
     color: '#fff',
     fontSize: 18,
-    fontWeight: '700',
     marginBottom: 6,
+    fontFamily: 'Poppins-SemiBold',
   },
   subtitle: {
     color: '#E9E9E9',
     fontSize: 14,
     marginBottom: 12,
+    fontFamily: 'Poppins-Regular',
   },
   button: {
     backgroundColor: '#FACC15', // yellow CTA button
@@ -85,6 +86,8 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#1E1E1E',
     fontWeight: '600',
+    fontSize: 14,
+    fontFamily: 'Poppins-Medium',
   },
   image: {
     flex: 1,

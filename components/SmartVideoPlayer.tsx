@@ -67,7 +67,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 220, // fixed height (can be adjusted)
     backgroundColor: 'black',
-    borderRadius: 8,
     overflow: 'hidden',
   },
   video: {
@@ -82,10 +81,10 @@ const styles = StyleSheet.create({
   },
   playPauseButton: {
     position: 'absolute',
-    bottom: 12,
-    right: 12,
+    bottom: 30,
+    right: 5,
     backgroundColor: 'rgba(0,0,0,0.5)',
     padding: 8,
-    borderRadius: 20,
+    borderRadius: 30,
   },
 });

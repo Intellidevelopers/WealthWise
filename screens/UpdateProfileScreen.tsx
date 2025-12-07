@@ -94,10 +94,10 @@ const UpdateProfileScreen = () => {
 
     if (Platform.OS === 'android' && uri.startsWith('content://')) {
       const fileName = `avatar_${Date.now()}.jpg`;
-      const newPath = FileSystem.documentDirectory + fileName;
+      const newPath = (FileSystem as any).documentDirectory + fileName;
 
       try {
-        await FileSystem.copyAsync({ from: uri, to: newPath });
+        await (FileSystem as any).copyAsync({ from: uri, to: newPath });
         uri = newPath;
       } catch (err) {
         console.error('Failed to copy image on Android:', err);

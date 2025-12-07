@@ -32,7 +32,7 @@ const Header = () => {
   return (
     <SafeAreaView className="flex-row justify-between items-center p-4">
       <View>
-        <Text className="text-2xl text-black" style={{fontFamily: 'SemiBold'}}>Hi, <Text className="font-bold text-black text-2xl">{profile.firstName}</Text></Text>
+        <Text className="text-2xl text-black" style={{fontFamily: 'SemiBold', color: '#666',}}>Hi, <Text className="font-bold text-black text-2xl">{profile.firstName}</Text></Text>
         <Text className="text-md text-gray-500" style={{fontFamily: 'Regular'}}>Let's start learning!</Text>
       </View>
       <TouchableOpacity className="p-4 bg-white rounded-full bg-white" onPress={() => navigation.navigate('Notification' as never)}>

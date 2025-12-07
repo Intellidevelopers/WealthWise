@@ -14,6 +14,7 @@ import axios from 'axios';
 import Toast from 'react-native-toast-message';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { resendStudentOtp } from '../api/auth.api';
 
 type RootStackParamList = {
   EmailVerify: { email: string };
@@ -40,7 +41,7 @@ const EmailVerify = () => {
 
     try {
       setLoading(true); // 🔹 Start loading
-      const res = await axios.post(`http://wealthwiseedu.com/api/auth/verify-otp`, {
+      const res = await axios.post(`https://wealthwiseedu.com/api/auth/verify-otp`, {
         email,
         otp: otpCode,
       });
@@ -83,6 +84,28 @@ const EmailVerify = () => {
       inputsRef.current[index + 1]?.focus();
     }
   };
+
+  const handleResend = async () => {
+  try {
+    setLoading(true);
+    const res = await resendStudentOtp(email);
+
+    Toast.show({
+      type: 'success',
+      text1: 'OTP Resent',
+      text2: res.message,
+    });
+    setTimer(30);
+  } catch (error: any) {
+    Toast.show({
+      type: 'error',
+      text1: 'Error',
+      text2: error.response?.data?.message || "Failed to resend OTP",
+    });
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleKeyPress = (
     e: NativeSyntheticEvent<TextInputKeyPressEventData>,
@@ -156,7 +179,14 @@ const EmailVerify = () => {
       <View className="items-center mt-6">
         <Text className="text-lg text-gray-700">
           Didn’t receive any code?{' '}
-          <Text className="text-black font-medium">Resend Again</Text>
+          <TouchableOpacity disabled={timer > 0 || loading} onPress={handleResend}>
+            <Text
+              className={`text-purple-600 font-medium ${timer > 0 || loading ? 'opacity-50' : ''
+                }`}
+            >
+              Resend Code
+            </Text>
+          </TouchableOpacity>
         </Text>
         <Text className="text-md text-gray-400 mt-1">
           Request new code in 00:{timer < 10 ? `0${timer}` : timer}s

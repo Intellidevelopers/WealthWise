@@ -12,5 +12,6 @@ export const colors = {
   white: '#ffffff',
   black: '#000000',
   background: '#E5C0FF',
-  label: '#F8EDFF'
+  label: '#F8EDFF',
+  whatsapp: '#25D366',
 } as const;

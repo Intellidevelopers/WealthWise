@@ -8,6 +8,7 @@ import {
   Image,
   TouchableOpacity,
   ActivityIndicator,
+  Dimensions,
 } from 'react-native';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { fetchCoursesByCategory } from '../api/auth.api';
@@ -37,10 +38,13 @@ type Course = {
     _id: string;
     firstName: string;
     lastName: string;
-   email: string;
+    email: string;
   };
   description: string;
 };
+
+const { width } = Dimensions.get('window');
+const CARD_WIDTH = (width - 48) / 2; // 48 = padding (16*2) + gap (16)
 
 const CategoryPage = () => {
   const route = useRoute<any>();
@@ -72,70 +76,129 @@ const CategoryPage = () => {
 
   const renderItem = ({ item }: { item: Course }) => (
     <TouchableOpacity
-      className="bg-white rounded-xl p-4 flex-row items-center justify-between mb-4"
+      style={{
+        width: CARD_WIDTH,
+        backgroundColor: 'white',
+        borderRadius: 12,
+        marginBottom: 16,
+        overflow: 'hidden',
+      }}
       onPress={() =>
-  navigation.navigate('CourseDetails', {
-    course: {
-      ...item,
-      id: item.id ?? item._id,
-      createdAt: item.createdAt ?? '',
-      updatedAt: item.updatedAt ?? '',
-      lessons: item.lessons?.map((lesson) => ({
-        ...lesson,
-        id: lesson.id ?? lesson._id,
-      })),
-      description: item.description ?? '',
-      instructor: {
-  _id: item.instructor?._id ?? '',
-  firstName: item.instructor?.firstName ?? 'N/A',
-  lastName: item.instructor?.lastName ?? '',
-  email: item.instructor?.email ?? '',
-},
-
-      thumbnail: item.thumbnail,
-    },
-    courseId: item._id ?? item.id,
-    isPaid: item.price === 0 ? false : true,
-  })
-}
-
+        navigation.navigate('CourseDetails', {
+          course: {
+            ...item,
+            id: item.id ?? item._id,
+            createdAt: item.createdAt ?? '',
+            updatedAt: item.updatedAt ?? '',
+            lessons: item.lessons?.map((lesson) => ({
+              ...lesson,
+              id: lesson.id ?? lesson._id,
+            })),
+            description: item.description ?? '',
+            instructor: {
+              _id: item.instructor?._id ?? '',
+              firstName: item.instructor?.firstName ?? 'N/A',
+              lastName: item.instructor?.lastName ?? '',
+              email: item.instructor?.email ?? '',
+            },
+            thumbnail: item.thumbnail,
+          },
+          courseId: item._id ?? item.id,
+          isPaid: item.price === 0 ? false : true,
+        })
+      }
     >
-      <View className="flex-1">
+      {/* Thumbnail */}
+      <View className="relative">
+        <Image
+          source={{ uri: item.thumbnail }}
+          style={{ width: '100%', height: 140 }}
+          resizeMode="cover"
+        />
+        {/* Free/Pro Badge */}
         <View
-          className={`self-start px-2 py-0.5 rounded-full mb-2 ${
-            item.price === 0 ? 'bg-green-100' : 'bg-red-100'
-          }`}
+          className="absolute top-2 right-2 px-2 py-1 rounded-full"
+          style={{
+            backgroundColor: item.price === 0 ? '#dcfce7' : '#fee2e2',
+          }}
         >
           <Text
-            className={`text-xs font-semibold ${
-              item.price === 0 ? 'text-green-600' : 'text-red-600'
-            }`}
+            style={{
+              fontSize: 10,
+              fontWeight: '600',
+              color: item.price === 0 ? '#16a34a' : '#dc2626',
+            }}
           >
             {item.price === 0 ? 'Free' : 'Pro'}
           </Text>
         </View>
-        <Text className="text-lg font-bold text-gray-800">{item.title}</Text>
-        <Text className="text-sm font-medium text-gray-500">
-          Duration: {item.duration}
-        </Text>
-        <Text className="text-sm font-medium text-gray-500">
-          Instructor: {item.instructor?.firstName ?? 'N/A'} {item.instructor?.lastName ?? ''}
+      </View>
+
+      {/* Course Info */}
+      <View style={{ padding: 12 }}>
+        <Text
+          numberOfLines={2}
+          style={{
+            fontSize: 14,
+            fontWeight: '700',
+            color: '#1f2937',
+            marginBottom: 6,
+            lineHeight: 18,
+          }}
+        >
+          {item.title}
         </Text>
 
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginBottom: 4,
+          }}
+        >
+          <MaterialIcons name="person-outline" size={14} color="#6b7280" />
+          <Text
+            numberOfLines={1}
+            style={{
+              fontSize: 11,
+              color: '#6b7280',
+              marginLeft: 4,
+              flex: 1,
+            }}
+          >
+            {item.instructor?.firstName ?? 'N/A'} {item.instructor?.lastName ?? ''}
+          </Text>
+        </View>
+
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
+          <MaterialIcons name="timer" size={14} color="#6b7280" />
+          <Text
+            style={{
+              fontSize: 11,
+              color: '#6b7280',
+              marginLeft: 4,
+            }}
+          >
+            {item.duration}
+          </Text>
+        </View>
       </View>
-      <Image
-        source={{ uri: item.thumbnail }}
-        className="w-24 h-24 rounded-md ml-4"
-        resizeMode="cover"
-      />
     </TouchableOpacity>
   );
 
   return (
     <View className="flex-1 bg-gray-100 px-4 pt-16">
-      <TouchableOpacity className="flex-row items-center mb-12 gap-2" onPress={() => navigation.goBack()}>
+      <TouchableOpacity
+        className="flex-row items-center mb-6 gap-2"
+        onPress={() => navigation.goBack()}
+      >
         <MaterialIcons name="arrow-back" size={24} color="#000" />
-      <Text className="text-2xl font-bold">{categoryTitle}</Text>
+        <Text className="text-2xl font-bold">{categoryTitle}</Text>
       </TouchableOpacity>
 
       {/* Search Bar */}
@@ -154,9 +217,14 @@ const CategoryPage = () => {
         <ActivityIndicator size="large" color="#9333ea" />
       ) : (
         <FlatList
+          key="grid-2-columns"
           data={filteredCourses}
           renderItem={renderItem}
           keyExtractor={(item) => item._id}
+          numColumns={2}
+          columnWrapperStyle={{
+            justifyContent: 'space-between',
+          }}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View className="mt-12 items-center justify-center">

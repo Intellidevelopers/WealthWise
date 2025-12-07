@@ -88,7 +88,7 @@ const loadData = async () => {
 
   const renderItem = ({ item }: { item: Conversation }) => (
     <TouchableOpacity
-      className="flex-row items-center p-4 bg-white rounded-xl mb-3"
+      className="flex-row items-center p-0 bg-white rounded-xl mb-3"
       onPress={() =>
         navigation.navigate('ChatScreen', {
           userId: item.participant.userId,

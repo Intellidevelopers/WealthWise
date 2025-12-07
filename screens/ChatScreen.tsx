@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   messageRow: { marginVertical: 6, width: '100%' },
   messageRowLeft: { alignItems: 'flex-start' },
   messageRowRight: { alignItems: 'flex-end' },
-  messageBubble: { borderRadius: 18, padding: 14, maxWidth: '80%' },
+  messageBubble: { borderRadius: 10, padding: 14, maxWidth: '80%' },
   sent: { backgroundColor: colors.primary },
   received: { backgroundColor: '#E5E5EA' },
   inputContainer: {
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
   },
   sendButton: {
-    padding: 12,
+    padding: 15,
     backgroundColor: colors.primary,
     borderRadius: 30,
   },

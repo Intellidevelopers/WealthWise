@@ -40,7 +40,7 @@ const ForgotPassword = () => {
     setLoading(true);
     try {
       // Replace with your API endpoint for password reset
-      const res = await axios.post(`http://wealthwiseedu.com/api/auth/student/request-otp`, {
+      const res = await axios.post(`https://wealthwiseedu.com/api/auth/student/request-otp`, {
         email,
       });
 

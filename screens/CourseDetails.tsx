@@ -1,9 +1,11 @@
-import React, { useCallback, useState } from 'react';
+// Fixed CourseDetails.tsx - Reviews tab navigation issue
+
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
   ActivityIndicator, StyleSheet, Image
 } from 'react-native';
-import { Feather, MaterialIcons } from '@expo/vector-icons';
+import { Feather, MaterialIcons, Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import moment from 'moment';
@@ -54,7 +56,9 @@ const CourseDetails = () => {
   const [playingLesson, setPlayingLesson] = useState<Lesson | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewsLoaded, setReviewsLoaded] = useState(false); // ✅ Track if reviews have been loaded
 
+  // ✅ FIX: Get navigation at the top level
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<CourseDetailsRouteProp>();
   const { course } = route.params;
@@ -68,35 +72,74 @@ const CourseDetails = () => {
         setIsScreenLoading(true);
         try {
           const instructorId = getInstructorId(course.instructor);
-          if (instructorId) setInstructor(await getUserById(instructorId));
+          if (instructorId) {
+            const instructorData = await getUserById(instructorId);
+            setInstructor(instructorData);
+          }
 
           const paidStatus = await PaymentService.checkEnrollment(course._id);
           setIsEnrolled(paidStatus);
 
-          setLessons(await getLessonsByCourse(course._id));
+          const lessonsData = await getLessonsByCourse(course._id);
+          setLessons(lessonsData);
 
-          setReviewsLoading(true);
-          const reviewData = await getReviewsByCourse(course._id);
-          setReviews(reviewData.reviews || []);
+          // setReviewsLoading(true);
+          // const reviewData = await getReviewsByCourse(course._id);
+          // setReviews(reviewData.reviews || []);
         } catch (error) {
           console.error("Error loading course details:", error);
         } finally {
           setIsScreenLoading(false);
           setReviewsLoading(false);
         }
-        const reviewData = await getReviewsByCourse(course._id);
-        console.log('Reviews fetched:', reviewData);
-        setReviews(reviewData.reviews || []);
-
       };
-
-
 
       loadCourseDetails();
     }, [course._id])
   );
 
+  const loadReviews = async () => {
+    if (reviewsLoaded) return; // Don't reload if already loaded
+    
+    setReviewsLoading(true);
+    try {
+      console.log('🔍 Fetching reviews for course:', course._id);
+      const reviewData = await getReviewsByCourse(course._id);
+      console.log('✅ Reviews fetched:', reviewData);
+      setReviews(reviewData.reviews || []);
+      setReviewsLoaded(true);
+    } catch (error) {
+      console.error("❌ Error loading reviews:", error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load reviews',
+        text2: 'Please try again',
+      });
+    } finally {
+      setReviewsLoading(false);
+    }
+  };
 
+    // ✅ Load reviews when Reviews tab is clicked
+  useEffect(() => {
+    if (tab === 'Reviews') {
+      loadReviews();
+    }
+  }, [tab]);
+
+  // Auto-refresh enrollment status
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const paidStatus = await PaymentService.checkEnrollment(course._id);
+        setIsEnrolled(paidStatus);
+      } catch (err) {
+        console.log("Auto-check enrollment error:", err);
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [course._id]);
 
   const handleStartChat = async () => {
     if (!instructor?._id) return;
@@ -152,14 +195,10 @@ const CourseDetails = () => {
         return;
       }
 
-      // Open Moniffy checkout
       await WebBrowser.openBrowserAsync(result.link);
-
       setIsConfirmingPayment(true);
 
-      // Poll until enrollment confirmed or timeout
       const enrolled = await PaymentService.waitForEnrollment(course._id);
-
       setIsConfirmingPayment(false);
 
       if (enrolled) {
@@ -185,6 +224,28 @@ const CourseDetails = () => {
     }
   };
 
+  // ✅ FIX: Move handleWriteReview to top level
+  const handleWriteReview = () => {
+    try {
+      const instructorId = instructor?._id || 
+                          (typeof course.instructor === 'string' 
+                            ? course.instructor 
+                            : course.instructor?._id);
+
+      navigation.navigate("WriteReview", {
+        courseId: course._id,
+        instructorId: instructorId,
+      });
+    } catch (error) {
+      console.error('Navigation error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Navigation Error',
+        text2: 'Unable to open review page',
+      });
+    }
+  };
+
   const activeVideoUri = isEnrolled ? (playingLesson?.video || course.video) : null;
 
   if (isScreenLoading) {
@@ -196,11 +257,11 @@ const CourseDetails = () => {
   }
 
   return (
-    <View className="flex-1 bg-gray-100">
+    <View className="flex-1" style={{ backgroundColor: '#f2f2f7' }}>
       <CourseHeader />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
-        <View className="mx-4 rounded-lg overflow-hidden" style={{ height: 240 }}>
+        <View className=" overflow-hidden" style={{ height: 240 }}>
           <SmartVideoPlayer source={activeVideoUri || ""} />
 
           {!isEnrolled && (
@@ -218,58 +279,80 @@ const CourseDetails = () => {
               onPress={() => setPlayingLesson(null)}
               className="absolute top-2 right-2 bg-black bg-opacity-50 px-3 py-1 rounded-full z-10"
             >
-              <Text className="text-white text-xs font-medium">Back to Course Video</Text>
+              <Text className="text-white text-xs font-medium" style={{fontFamily: 'Regular'}}>Back to Course Video</Text>
             </TouchableOpacity>
           )}
         </View>
 
-        <View className="flex-row flex-1 justify-between px-4 mt-6">
-          <View>
-            <Text className="text-lg text-gray-900 font-bold">{course.title}</Text>
-            <View className="flex-row items-center gap-2">
-              <Feather name="clock" size={18} color="black" />
-              <Text className="text-md font-bold" style={{ color: colors.primary }}>
-                {moment(course.createdAt).format('MMMM D, YYYY')}
-              </Text>
-            </View>
-            <Text className="text-sm text-gray-700 mt-1">Duration: {course.duration}</Text>
-          </View>
-        </View>
+        <View className="px-4 mt-6 bg-white py-4 rounded-lg mx-4">
+  <View className="flex-row justify-between items-start">
+    
+    {/* LEFT SIDE */}
+    <View>
+      <Text className="text-2xl font-bold" style={{ fontFamily: 'SemiBold' }}>
+        {course.title}
+      </Text>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            marginTop: 24,
-            marginBottom: 8,
-            borderBottomWidth: 1,
-            borderBottomColor: '#e5e7eb',
-          }}
+      <Text className="text-sm mt-1" style={{ fontFamily: 'Regular' }}>
+        {moment(course.createdAt).format('MMMM D, YYYY')}
+      </Text>
+
+      <Text className="text-sm text-gray-700 mt-1" style={{ fontFamily: 'Regular' }}>
+        Duration: {course.duration}
+      </Text>
+    </View>
+
+    {/* PRICE BADGE ON RIGHT */}
+    <View
+      style={{
+        backgroundColor: colors.primary,
+        paddingVertical: 5,
+        paddingHorizontal: 14,
+        borderRadius: 30,
+        alignSelf: 'center',
+      }}
+    >
+      <Text className="text-white text-lg" style={{ fontFamily: 'Regular' }}>
+        ₦{course.price}
+      </Text>
+    </View>
+
+  </View>
+</View>
+
+
+        <View style={styles.tabContainer}>
+  <ScrollView
+    horizontal
+    showsHorizontalScrollIndicator={false}
+    contentContainerStyle={styles.tabScrollContent}
+  >
+    {['Lessons', 'Author', 'Description', 'Reviews'].map((t) => (
+      <TouchableOpacity 
+        key={t} 
+        onPress={() => setTab(t as any)}
+        style={[
+          styles.pillTab,
+          tab === t && styles.pillTabActive,
+        ]}
+      >
+        <Text
+          style={[
+            styles.pillTabText,
+            tab === t && styles.pillTabTextActive,
+          ]}
         >
-          {['Lessons', 'Author', 'Description', 'Reviews'].map((t) => (
-            <TouchableOpacity key={t} onPress={() => setTab(t as any)}>
-              <Text
-                style={{
-                  width: 95,
-                  textAlign: 'center',
-                  fontSize: 16,
-                  fontWeight: '600',
-                  color: tab === t ? colors.primary : '#9ca3af',
-                  borderBottomWidth: tab === t ? 2 : 0,
-                  borderBottomColor: tab === t ? colors.primary : 'transparent',
-                  paddingBottom: 6,
-                }}
-              >
-                {t}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+          {t}
+        </Text>
+      </TouchableOpacity>
+    ))}
+  </ScrollView>
+</View>
 
         {tab === 'Lessons' && (
           <View className="px-4 pt-4">
             {lessons.length === 0 ? (
-              <Text className="text-gray-500">No lessons available.</Text>
+              <Text style={{fontFamily: 'Regular'}} className="text-gray-500">No lessons available.</Text>
             ) : (
               lessons.map((lesson) => (
                 <View key={lesson._id} className="flex-row items-start gap-2 bg-white p-4 rounded-lg mb-4">
@@ -286,21 +369,25 @@ const CourseDetails = () => {
                     <Text className="text-sm text-gray-500 mt-1">{lesson.description}</Text>
                   </View>
 
-                  <Text className="text-sm font-bold ml-auto" style={{ color: colors.primary }}>{lesson.duration}</Text>
+                  <Text className="text-sm font-bold ml-auto" style={{ color: colors.primary }}>
+                    {lesson.duration}
+                  </Text>
                 </View>
               ))
             )}
           </View>
         )}
 
-        {tab === 'Author' ? (
+        {tab === 'Author' && (
           instructor ? (
             <View className="px-4 pt-4">
-              <View className="bg-gray-200 p-4 rounded-lg">
+              <View className="bg-white p-4 rounded-lg">
                 <View className="flex-row items-center">
-                  {/* fallback avatar */}
                   <Image
-                    source={{ uri: instructor.avatar || 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y' }}
+                    source={{ 
+                      uri: instructor.avatar || 
+                           'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y' 
+                    }}
                     className="w-16 h-16 rounded-full"
                   />
                   <View className="ml-4">
@@ -312,7 +399,6 @@ const CourseDetails = () => {
                       Joined: {new Date(instructor.createdAt).toDateString()}
                     </Text>
                   </View>
-
                 </View>
               </View>
 
@@ -331,14 +417,17 @@ const CourseDetails = () => {
           ) : (
             <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 30 }} />
           )
-        ) : tab === 'Description' ? (
-          <Text style={{ lineHeight: 25 }} className="px-4 mt-6 text-md text-gray-500 leading-6">
+        )}
+
+        {tab === 'Description' && (
+            <Text style={{ lineHeight: 25, fontFamily: 'Regular' }} className="px-4 mt-6 text-md text-gray-500 leading-6">
             {course.description || 'No description available.'}
           </Text>
-        ) : tab === 'Reviews' && (
+        )}
+
+        {tab === 'Reviews' && (
           <View className="px-4 pt-4 pb-10">
-            {/* ⭐ Overall Rating Section */}
-            <View className="bg-white rounded-2xl p-5 mb-5 shadow-sm mb-4">
+            <View className="bg-white rounded-2xl p-5 mb-5 mb-4">
               <Text className="text-xl font-bold text-gray-800 mb-2">Student Reviews</Text>
 
               {reviewsLoading ? (
@@ -347,7 +436,6 @@ const CourseDetails = () => {
                 <Text className="text-gray-500 text-sm mt-2">No reviews yet.</Text>
               ) : (
                 <>
-                  {/* ✅ Average rating */}
                   <View className="flex-row items-center mb-3">
                     <Text className="text-4xl font-extrabold mr-2" style={{ color: colors.primary }}>
                       {(
@@ -381,27 +469,21 @@ const CourseDetails = () => {
                 </>
               )}
 
-              {/* ✏️ Write review button */}
+              {/* ✅ FIX: Use handleWriteReview function */}
               <TouchableOpacity
                 className="rounded-full py-3 px-6 mt-2 self-start"
                 style={{ backgroundColor: colors.primary }}
-                onPress={() =>
-                  navigation.navigate("WriteReview", {
-                    courseId: course._id,
-                    instructorId: instructor?._id || course.instructor?._id,
-                  })
-                }
+                onPress={handleWriteReview}
               >
                 <Text className="text-white font-semibold">Write a Review</Text>
               </TouchableOpacity>
             </View>
 
-            {/* 💬 Review List */}
             {!reviewsLoading &&
               reviews.map((rev) => (
                 <View
                   key={rev._id}
-                  className="bg-white rounded-2xl p-4 mb-4 shadow-sm flex-row"
+                  className="bg-white rounded-2xl p-4 mb-4 flex-row"
                 >
                   {rev.student?.avatar ? (
                     <Image
@@ -447,24 +529,65 @@ const CourseDetails = () => {
       </ScrollView>
 
       <View className="absolute bottom-0 left-0 right-0 flex-row p-4 bg-white items-center border-t border-gray-200" style={{ paddingBottom: 40 }}>
-        <TouchableOpacity
-          disabled={isEnrolled}
-          className={`flex-1 rounded-lg py-4 items-center ${isEnrolled ? "bg-gray-400" : "bg-purple-600"}`}
-          onPress={handleEnroll}
-        >
-          {isLoading ? (
-            <ActivityIndicator size="small" color="#fff" />
-          ) : (
-            <Text className="text-white text-lg font-semibold">
-              {isEnrolled ? "Enrolled" : "Enroll Now"}
-            </Text>
-          )}
-        </TouchableOpacity>
+<TouchableOpacity
+  disabled={isEnrolled}
+  style={{
+    flex: 1,
+    borderRadius: 30,
+    paddingVertical: 15,
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    backgroundColor: isEnrolled ? "#9CA3AF" : colors.primary, // gray-400 : purple-600
+  }}
+  onPress={handleEnroll}
+>
+  {isLoading ? (
+    <ActivityIndicator size="small" color="#fff" />
+  ) : (
+    <>
+      <Ionicons 
+        name={isEnrolled ? "checkmark-circle" : "add-circle-outline"} 
+        size={20} 
+        color="#fff" 
+        style={{ marginRight: 8 }}
+      />
+      <Text
+        style={{
+          color: "#fff",
+          fontSize: 16,
+          fontFamily: 'Regular',
+        }}
+      >
+        {isEnrolled ? "Enrolled" : "Enroll Now"}
+      </Text>
+    </>
+  )}
+</TouchableOpacity>
 
-        <TouchableOpacity className="items-center ml-2" onPress={handleStartChat}>
-          <MaterialIcons name="chat" size={50} color={colors.primary} />
-        </TouchableOpacity>
-      </View>
+  <TouchableOpacity 
+    disabled={!isEnrolled}  // Disabled when NOT enrolled
+    style={{
+      flex: 1,
+      borderRadius: 30,
+      paddingVertical: 15,
+      alignItems: "center",
+      marginLeft: 8,
+      backgroundColor: isEnrolled ? colors.primary : "#9CA3AF", // Enabled (purple) when enrolled, gray when not
+      flexDirection: "row",
+      justifyContent: "center",
+      gap: 5
+    }}
+    onPress={handleStartChat}
+  >
+    <Ionicons 
+      name="chatbubble-ellipses-outline" 
+      size={20} 
+      color={isEnrolled ? "#fff" : "#D1D5DB"} // White icon when enabled, light gray when disabled
+    />
+    <Text style={{ color: isEnrolled ? "#fff" : "#ddd", fontSize: 16, fontFamily: 'Regular' }}>Message me</Text>
+  </TouchableOpacity>
+</View>
 
       {isConfirmingPayment && (
         <View style={styles.overlay}>
@@ -504,7 +627,10 @@ const CourseDetails = () => {
             <TouchableOpacity onPress={handleEnroll} style={styles.button}>
               <Text style={styles.buttonText}>Pay Now</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setShowEnrollModal(false)} style={[styles.button, { backgroundColor: 'gray', marginTop: 10 }]}>
+            <TouchableOpacity 
+              onPress={() => setShowEnrollModal(false)} 
+              style={[styles.button, { backgroundColor: 'gray', marginTop: 10 }]}
+            >
               <Text style={styles.buttonText}>Cancel</Text>
             </TouchableOpacity>
           </View>
@@ -532,6 +658,36 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, textAlign: "center", marginVertical: 15 },
   button: { backgroundColor: colors.primary, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 10 },
   buttonText: { color: "white", fontWeight: "bold", textAlign: "center" },
+  tabContainer: {
+    marginTop: 20,
+    marginBottom: 12,
+    paddingHorizontal: 12,
+    backgroundColor: '#fff',
+    width: '92%',
+    alignSelf: 'center',
+    borderRadius: 30
+  },
+  tabScrollContent: {
+    paddingVertical: 10,
+  },
+  pillTab: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginRight: 10,
+    borderRadius: 20,
+    backgroundColor: '#f3f4f6',
+  },
+  pillTabActive: {
+    backgroundColor: colors.primary,
+  },
+  pillTabText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#6b7280',
+  },
+  pillTabTextActive: {
+    color: '#ffffff',
+  },
 });
 
 export default CourseDetails;

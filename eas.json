@@ -6,13 +6,25 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {},
+      "cli": {
+        "installCommand": "npm install"
+      }
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {},
+      "cli": {
+        "installCommand": "npm install"
+      }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {},
+      "cli": {
+        "installCommand": "npm install"
+      }
     }
   },
   "submit": {

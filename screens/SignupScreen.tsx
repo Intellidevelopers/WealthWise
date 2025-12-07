@@ -20,6 +20,7 @@ import { signup } from '../api/auth.api';
 import Toast from 'react-native-toast-message';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
+import { colors } from '../components/colors';
 
 const SignupScreen = () => {
   const [firstName, setFirstName] = useState('');
@@ -214,8 +215,9 @@ const handleSignup = async () => {
             <Text className="ml-3 text-gray-600 text-sm flex-shrink">
               By checking the box you agree to our{' '}
               <Text
-                className="text-purple-600 underline"
+                className="underline"
                 onPress={() => Linking.openURL('https://yourapp.com/terms')}
+                style={{ color: colors.primary }}
               >
                 Terms and Conditions
               </Text>
@@ -224,27 +226,26 @@ const handleSignup = async () => {
           </TouchableOpacity>
 
           {/* Submit Button */}
-          <TouchableOpacity
+            <TouchableOpacity
             activeOpacity={0.8}
             disabled={!agree || loading}
             onPress={handleSignup}
-            className={`flex-row justify-center mb-6 rounded-lg py-4 items-center ${
-              agree ? 'bg-purple-600' : 'bg-purple-600 opacity-50'
-            }`}
+            className="flex-row justify-center mb-6 rounded-lg py-4 items-center"
             style={{
+              backgroundColor: agree ? colors.primary : `${colors.primary}80`,
               elevation: 2,
               shadowColor: '#000',
               shadowOffset: { width: 0, height: 2 },
               shadowOpacity: 0.25,
               shadowRadius: 3.84,
             }}
-          >
+            >
             {loading ? (
               <ActivityIndicator color="#fff" />
             ) : (
               <Text className="text-white text-lg font-semibold">Signup</Text>
             )}
-          </TouchableOpacity>
+            </TouchableOpacity>
         </ScrollView>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>

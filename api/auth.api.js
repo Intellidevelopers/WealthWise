@@ -288,3 +288,16 @@ export const submitReview = async (data) => {
   }
 };
 
+export const resendStudentOtp = async (email) => {
+  try {
+    const response = await apiClient.post('/api/auth/student/resend-otp', {
+      email,
+    });
+
+    return response.data; 
+  } catch (error) {
+    console.error("Resend OTP Error:", error.response?.data || error.message);
+    throw error;
+  }
+};
+

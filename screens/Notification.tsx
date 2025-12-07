@@ -3,15 +3,16 @@ import {
   View,
   Text,
   ScrollView,
-  StyleSheet,
+  Image,
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Icon from "@expo/vector-icons/MaterialIcons";
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { MaterialIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import axios from "axios";
+import { colors } from "../components/colors";
 
 type MaterialIconName = keyof typeof Icon.glyphMap;
 
@@ -45,22 +46,10 @@ const Notification = () => {
     const fetchNotifications = async () => {
       try {
         const token = await AsyncStorage.getItem("token");
-        const userData = await AsyncStorage.getItem("user");
-        const user = userData ? JSON.parse(userData) : null;
-
-        if (!token) {
-          console.log("⚠️ No token found in storage");
-          setLoading(false);
-          return;
-        }
-
-        console.log("📦 Token loaded:", token.slice(0, 15) + "...");
 
         const res = await axios.get(
-          "http://wealthwiseedu.com/api/notifications",
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
+          "https://wealthwiseedu.com/api/notifications",
+          { headers: { Authorization: `Bearer ${token}` } }
         );
 
         const formatted: NotificationItem[] = res.data.map(
@@ -71,17 +60,14 @@ const Notification = () => {
             time: new Date(item.createdAt).toLocaleString(),
             read: false,
             icon: item.isGlobal ? "campaign" : "notifications-active",
-            color: item.isGlobal ? "#4C51BF" : "#38A169",
+            color: item.isGlobal ? colors.primary : "#38A169",
             type: item.isGlobal ? "Admin" : "Instructor",
           })
         );
 
         setNotifications(formatted);
-      } catch (err: any) {
-        console.error(
-          "❌ Error fetching notifications:",
-          err.response?.data || err.message
-        );
+      } catch (err) {
+        console.log("Error:", err instanceof Error ? err.message : String(err));
       } finally {
         setLoading(false);
       }
@@ -90,35 +76,41 @@ const Notification = () => {
     fetchNotifications();
   }, []);
 
-  const filteredNotifications = notifications.filter((n) => {
-    if (activeTab === "All") return true;
-    return n.type === activeTab;
-  });
+  const filteredNotifications =
+    activeTab === "All"
+      ? notifications
+      : notifications.filter((n) => n.type === activeTab);
 
   return (
-    <View className="flex-1 bg-gray-50">
-      {/* Header */}
-      <View className="bg-white pt-16 pb-4 px-4 shadow-sm">
+    <View className="flex-1" style={{ backgroundColor: "#fff" }}>
+      {/* HEADER */}
+      <View className="bg-white pt-16 pb-4 px-4 border-b border-gray-200">
         <View className="flex-row items-center gap-2 mb-6">
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <MaterialIcons name="arrow-back" size={24} color="#111827" />
+            <MaterialIcons name="arrow-back" size={26} color="#1f2937" />
           </TouchableOpacity>
+
           <Text className="text-3xl font-bold text-gray-900">Notifications</Text>
         </View>
 
         {/* Tabs */}
-        <View className="flex-row border-b border-gray-200">
+        <View className="flex-row gap-2">
           {["All", "Admin", "Instructor"].map((tab) => (
             <TouchableOpacity
               key={tab}
               onPress={() => setActiveTab(tab)}
-              className={`pb-3 px-4 ${
-                activeTab === tab ? "border-b-2 border-purple-600" : ""
+              className={`px-4 py-2 rounded-full ${
+                activeTab === tab ? "" : "bg-gray-100"
               }`}
+              style={
+                activeTab === tab
+                  ? { backgroundColor: colors.primary }
+                  : {}
+              }
             >
               <Text
                 className={`text-lg font-medium ${
-                  activeTab === tab ? "text-purple-500" : "text-gray-500"
+                  activeTab === tab ? "text-white" : "text-gray-500"
                 }`}
               >
                 {tab}
@@ -128,16 +120,17 @@ const Notification = () => {
         </View>
       </View>
 
-      {/* Body */}
+      {/* BODY */}
       <ScrollView className="flex-1 px-4 pt-4">
+        {/* Loading */}
         {loading ? (
-          <ActivityIndicator size="large" color="#9333ea" className="mt-10" />
+          <ActivityIndicator size="large" color={colors.primary} className="mt-10" />
         ) : filteredNotifications.length > 0 ? (
           filteredNotifications.map((notification) => (
             <TouchableOpacity
               key={notification.id}
               className={`bg-white rounded-xl p-4 mb-4 shadow-sm ${
-                !notification.read ? "border-l-4 border-blue-500" : ""
+                !notification.read ? "border-l-4 border-purple-500" : ""
               }`}
             >
               <View className="flex-row">
@@ -147,52 +140,46 @@ const Notification = () => {
                 >
                   <Icon name={notification.icon} size={24} color={notification.color} />
                 </View>
+
                 <View className="flex-1">
                   <View className="flex-row justify-between">
                     <Text className="font-bold text-gray-900 text-base">
                       {notification.title}
                     </Text>
+
                     {!notification.read && (
-                      <View className="w-2 h-2 rounded-full bg-blue-500" />
+                      <View className="w-2 h-2 bg-purple-500 rounded-full" />
                     )}
                   </View>
-                  <Text className="text-gray-700 mt-1">
+
+                  <Text className="text-gray-600 mt-1">
                     {notification.description}
                   </Text>
+
                   <View className="flex-row justify-between items-center mt-3">
                     <Text className="text-gray-400 text-xs">{notification.time}</Text>
-                    <TouchableOpacity>
-                      <Icon name="more-vert" size={20} color="#9CA3AF" />
-                    </TouchableOpacity>
+                    <Icon name="more-vert" size={20} color="#9CA3AF" />
                   </View>
                 </View>
               </View>
             </TouchableOpacity>
           ))
         ) : (
-          <View className="mt-10 items-center flex-1 justify-center">
-            <Text className="text-gray-400 text-xl justify-center text-center">
-              No notifications available
-            </Text>
-          </View>
+<View className="items-center" style={{ marginTop: 100 }}>
+  <Image
+    source={require("../assets/no-notif.png")} // adjust path!
+    style={{ width: 200, height: 200, resizeMode: "contain" }}
+  />
+
+  <Text className="text-gray-500 text-xl mt-4">
+    No notifications available
+  </Text>
+</View>
+
         )}
       </ScrollView>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  notificationContainer: {
-    backgroundColor: "white",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-});
 
 export default Notification;

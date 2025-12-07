@@ -4,6 +4,7 @@ import "../global.css"
 import { colors } from '../components/colors'
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { StatusBar } from 'expo-status-bar';
 
 const WelcomeScreen = () => {
   const navigation = useNavigation<any>();
@@ -45,12 +46,13 @@ const WelcomeScreen = () => {
   }, [navigation, opacity, translateY]);
 
   return (
-    <View className='flex-1 items-center justify-center' style={{ backgroundColor: colors.primary }}>
+    <View className='flex-1 items-center justify-center' style={{ backgroundColor: colors.white }}>
       <Image
-        source={require('../assets/icons/logo.png')}
-        className='w-3/4 h-3/4'
+        source={require('../assets/icons/logo-light.png')}
         resizeMode='contain'
+        style={{width: 200, height: 200, marginBottom: 20}}
       />
+      <StatusBar style='dark'/>
     </View>
   )
 }

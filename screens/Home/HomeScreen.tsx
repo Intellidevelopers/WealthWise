@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  ScrollView,
   ActivityIndicator,
   View,
   RefreshControl,
@@ -22,9 +21,10 @@ import ActionButtons from '../../components/ActionButtons';
 import ShopLabel from '../../components/ShopLabel';
 import PopularCoursesSection from '../../components/PopularCoursesSection';
 import Categories from '../../components/Categories';
+
 import { RootStackParamList } from '../../types';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { searchCourses } from '../../api/auth.api';
+import { searchCourses, fetchCourses as fetchCoursesAPI } from '../../api/auth.api';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -35,7 +35,7 @@ const HomeScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation<NavigationProp>();
 
-  // 🔑 Check token + user
+  // 🔑 Check login on mount
   useEffect(() => {
     const checkAuth = async () => {
       const token = await AsyncStorage.getItem('token');
@@ -61,35 +61,27 @@ const HomeScreen = () => {
           type: 'success',
           text1: `Welcome back${firstName ? `, ${firstName}` : ''}!`,
           position: 'top',
-          visibilityTime: 3000,
+          visibilityTime: 2500,
         });
       }
     };
+
     checkAuth();
   }, [navigation]);
 
-  const fetchCourses = useCallback(() => {
+  // Load courses from API
+  const fetchCourses = useCallback(async () => {
     setLoading(true);
-    const timeout = setTimeout(() => {
-      setCourses([
-        {
-          title: 'React Front To Back Master React (7 lessons)',
-          duration: '6h 30min',
-          rating: 4.9,
-          image: require('../../assets/images/banner.png'),
-        },
-        {
-          title: 'Difficult Things About Education (8 lessons)',
-          duration: '8h 30min',
-          rating: 4.8,
-          image: require('../../assets/images/banner.png'),
-        },
-      ]);
+    try {
+      const result = await fetchCoursesAPI(); // Replace with your API call
+      setCourses(result || []);
+    } catch (error) {
+      console.log('Error fetching courses:', error);
+      setCourses([]);
+    } finally {
       setLoading(false);
       setRefreshing(false);
-    }, 1000);
-
-    return () => clearTimeout(timeout);
+    }
   }, []);
 
   useEffect(() => {
@@ -107,56 +99,67 @@ const HomeScreen = () => {
       setModalVisible(false);
       return;
     }
-    const results = await searchCourses(query);
-    setCourses(results);
-    setModalVisible(true); // 👈 open modal when results are available
+
+    try {
+      const results = await searchCourses(query);
+      setCourses(results || []);
+      setModalVisible(true);
+    } catch (error) {
+      console.log('Search error:', error);
+      setCourses([]);
+      setModalVisible(false);
+    }
   };
 
   return (
     <>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        className="flex-1 bg-gray-100"
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            colors={['#9333ea']}
-          />
-        }
-      >
-        <StatusBar style="dark" backgroundColor="white" />
+      {/* MAIN SCREEN */}
+      <FlatList<any> // ✅ tell TS that items are any
+  data={[]} // empty list, only using header
+  keyExtractor={(item, index) => index.toString()}
+  showsVerticalScrollIndicator={false}
+  style={{ backgroundColor: '#f2f2f7' }}
+  refreshControl={
+    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#9333ea']} />
+  }
+  renderItem={() => null} // ✅ dummy renderItem
+  ListHeaderComponent={
+    <>
+      <StatusBar style="dark" backgroundColor="white" />
 
-        {!loading ? (
+      {!loading ? (
         <Header />
-        ) : (
-          <View className="items-center justify-center py-10">
-            <ActivityIndicator size="large" color="#9333ea" />
-          </View>
-        )}
-        
-        <SearchBar onSearch={handleSearch} />
-        <ActionButtons />
-        <ShopLabel />
+      ) : (
+        <View className="items-center justify-center py-10">
+          <ActivityIndicator size="large" color="#9333ea" />
+        </View>
+      )}
 
-        {!loading ? (
+      <SearchBar onSearch={handleSearch} />
+      <ActionButtons />
+      <ShopLabel />
+
+      {!loading ? (
         <Categories />
-        ) : (
-          <View className="items-center justify-center py-10">
-            <ActivityIndicator size="large" color="#9333ea" />
-          </View>
-        )}
-        
-        {!loading ? (
-          <PopularCoursesSection />
-        ) : (
-          <View className="items-center justify-center py-10">
-            <ActivityIndicator size="large" color="#9333ea" />
-          </View>
-        )}
-      </ScrollView>
+      ) : (
+        <View className="items-center justify-center py-10">
+          <ActivityIndicator size="large" color="#9333ea" />
+        </View>
+      )}
 
-      {/* 🔽 Custom Modal Bottom Sheet */}
+      {!loading ? (
+        <PopularCoursesSection />
+      ) : (
+        <View className="items-center justify-center py-10">
+          <ActivityIndicator size="large" color="#9333ea" />
+        </View>
+      )}
+    </>
+  }
+/>
+
+
+      {/* SEARCH RESULT MODAL */}
       <Modal
         animationType="slide"
         transparent={true}
@@ -165,6 +168,8 @@ const HomeScreen = () => {
       >
         <View className="flex-1 justify-end bg-black/40">
           <View className="bg-white rounded-t-3xl p-4 max-h-[80%]">
+
+            {/* Header */}
             <View className="flex-row justify-between items-center mb-3">
               <Text className="text-lg font-bold">Search Results</Text>
               <Pressable onPress={() => setModalVisible(false)}>
@@ -172,49 +177,48 @@ const HomeScreen = () => {
               </Pressable>
             </View>
 
+            {/* Results */}
             {courses.length === 0 ? (
               <Text className="text-gray-500">No courses found</Text>
             ) : (
               <FlatList
-  data={courses}
-  keyExtractor={(item, index) => item._id || index.toString()}
-  renderItem={({ item }) => (
-    <TouchableOpacity
-      className="bg-white rounded-xl p-3 mb-3"
-      onPress={() =>
-        navigation.navigate('CourseDetails', {
-          course: {
-            ...item,
-            id: item.id ?? item._id,
-            price: item.price ?? 0,
-            createdAt: item.createdAt ?? '',
-            updatedAt: item.updatedAt ?? '',
-            lessons: item.lessons
-              ? item.lessons.map((lesson: any) => ({
-                  ...lesson,
-                  id: lesson.id ?? lesson._id,
-                }))
-              : undefined,
-          },
-          courseId: item.id ?? item._id,
-          isPaid: !!item.price && item.price > 0,
-        })
-      }
-    >
-      <Image
-        source={{
-          uri: item.thumbnail || 'https://via.placeholder.com/150',
-        }}
-        className="h-40 w-full rounded-lg"
-      />
-      <Text className="mt-2 font-bold text-lg">{item.title}</Text>
-      {item.duration && (
-        <Text className="text-gray-500">{item.duration}</Text>
-      )}
-    </TouchableOpacity>
-  )}
-/>
+                data={courses}
+                keyExtractor={(item, index) => item._id || index.toString()}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    className="bg-white rounded-xl p-3 mb-3"
+                    onPress={() =>
+                      navigation.navigate('CourseDetails', {
+                        course: {
+                          ...item,
+                          id: item.id ?? item._id,
+                          price: item.price ?? 0,
+                          createdAt: item.createdAt ?? '',
+                          updatedAt: item.updatedAt ?? '',
+                          lessons: item.lessons
+                            ? item.lessons.map((lesson: any) => ({
+                                ...lesson,
+                                id: lesson.id ?? lesson._id,
+                              }))
+                            : undefined,
+                        },
+                        courseId: item.id ?? item._id,
+                        isPaid: !!item.price && item.price > 0,
+                      })
+                    }
+                  >
+                    <Image
+                      source={{
+                        uri: item.thumbnail || 'https://via.placeholder.com/150',
+                      }}
+                      className="h-40 w-full rounded-lg"
+                    />
 
+                    <Text className="mt-2 font-bold text-lg">{item.title}</Text>
+                    {item.duration && <Text className="text-gray-500">{item.duration}</Text>}
+                  </TouchableOpacity>
+                )}
+              />
             )}
           </View>
         </View>

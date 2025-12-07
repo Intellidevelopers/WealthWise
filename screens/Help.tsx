@@ -2,23 +2,24 @@ import React from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { colors } from '../components/colors';
 
 const Help = () => {
   const navigation = useNavigation();
 
   const faqs = [
-    { question: 'How do I reset my password?', answer: 'Go to Settings > Security > Reset Password.' },
-    { question: 'How do I contact support?', answer: 'Use the contact options below to reach us anytime.' },
+    { question: 'How do I reset my password?', answer: 'Go to login screen > Reset Password > follow the prompt.' },
+    { question: 'How do I contact support?', answer: 'Use the contact on your Help Center to reach us anytime.' },
     { question: 'How do I delete my account?', answer: 'Navigate to Account Settings > Delete Account.' },
   ];
 
   const handleEmail = () => {
-    const email = 'devteamjtech@gmail.com';
+    const email = 'Support@wealthwiseedu.com';
     Linking.openURL(`mailto:${email}?subject=Support Request&body=Hello, I need help with...`);
   };
 
   const handleWhatsApp = () => {
-    const phone = '+2348109263500'; // change to your business number
+    const phone = '+2348130895037'; // change to your business number
     const message = 'Hello, I need help with my account.';
     Linking.openURL(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`);
   };
@@ -28,10 +29,10 @@ const Help = () => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <MaterialIcons name="arrow-back" size={24} color="#6b21a8" />
+          <MaterialIcons name="arrow-back" size={24} color={colors.primary} />
         </TouchableOpacity>
 
-        <MaterialIcons name="help" size={34} color="#6b21a8" />
+        <MaterialIcons name="help" size={50} color={colors.primary} />
         <Text style={styles.headerTitle}>Help Center</Text>
         <Text style={styles.headerSubtitle}>
           Find answers to common questions or contact our support team.
@@ -53,12 +54,12 @@ const Help = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Quick Actions</Text>
 
-        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#6b21a8' }]} onPress={handleEmail}>
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} onPress={handleEmail}>
           <Feather name="mail" size={20} color="#fff" />
           <Text style={styles.actionText}>Email Support</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#25D366' }]} onPress={handleWhatsApp}>
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.whatsapp }]} onPress={handleWhatsApp}>
           <Feather name="message-circle" size={20} color="#fff" />
           <Text style={styles.actionText}>WhatsApp Chat</Text>
         </TouchableOpacity>
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
   header: {
     padding: 20,
     alignItems: 'center',
-    backgroundColor: '#f3e8ff',
+    backgroundColor: colors.label,
     paddingTop: 50,
     position: 'relative',
   },
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
     left: 20,
     padding: 14,
     zIndex: 10,
-    backgroundColor: '#f6f6',
+    backgroundColor: '#fff',
     borderRadius: 30,
   },
   headerTitle: {
@@ -130,8 +131,8 @@ const styles = StyleSheet.create({
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 14,
-    borderRadius: 12,
+    padding: 18,
+    borderRadius: 30,
     marginBottom: 12,
   },
   actionText: {

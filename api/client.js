@@ -3,40 +3,35 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { navigationRef } from '../utils/navigationRef';
 import Toast from 'react-native-toast-message';
 
-//const BASE_URL = 'https://9766d0e8c6b2.ngrok-free.app'
 const BASE_URL = 'https://wealthwiseedu.com';
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
-  timeout: 10000,
+  timeout: 30000, // ✅ Increased from 10s to 30s
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
-// 🔹 Log outgoing requests & attach token
-apiClient.interceptors.request.use(
-  async (config) => {
-    try {
-      const token = await AsyncStorage.getItem('token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-      return config;
-    } catch (error) {
-      console.error('Error attaching token:', error);
-      return config;
-    }
-  },
-  (error) => {
-    console.error('❌ Request error:', error);
-    return Promise.reject(error);
-  }
-);
-
-// 🔹 Log responses & handle expired token
+// 🔹 Retry logic for failed requests
 apiClient.interceptors.response.use(
-  (response) => {
-    return response;
-  },
+  (response) => response,
   async (error) => {
+    const originalRequest = error.config;
+
+    // ✅ Retry on 502/503/504 errors (server issues)
+    if (
+      error.response?.status >= 502 &&
+      error.response?.status <= 504 &&
+      !originalRequest._retry
+    ) {
+      originalRequest._retry = true;
+      console.log('⚠️ Server error, retrying in 2s...');
+      
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      return apiClient(originalRequest);
+    }
+
     if (error.response) {
       console.error('❌ Response error:', {
         url: error.config.url,
@@ -62,6 +57,27 @@ apiClient.interceptors.response.use(
       console.error('❌ Network / Unknown error:', error.message);
     }
 
+    return Promise.reject(error);
+  }
+);
+
+// 🔹 Attach token to requests
+apiClient.interceptors.request.use(
+  async (config) => {
+    try {
+      const token = await AsyncStorage.getItem('token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+      console.log(`📤 ${config.method?.toUpperCase()} ${config.url}`);
+      return config;
+    } catch (error) {
+      console.error('Error attaching token:', error);
+      return config;
+    }
+  },
+  (error) => {
+    console.error('❌ Request error:', error);
     return Promise.reject(error);
   }
 );

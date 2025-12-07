@@ -68,7 +68,7 @@ const Terms = () => {
         <Text style={styles.sectionTitle}>9. Contact Us</Text>
         <Text style={styles.sectionText}>
           For any questions about these Terms, please contact us at:{'\n'}
-          <Text style={styles.email}>support@wealthwise.com</Text>
+          <Text style={styles.email}>support@wealthwiseedu.com</Text>
         </Text>
 
         <Text style={styles.footer}>Last updated: September 2025</Text>

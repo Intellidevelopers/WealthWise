@@ -123,7 +123,7 @@ const LoginScreen = () => {
         onPress={() => navigation.navigate('ForgotPassword' as never)}
         className="mb-4 items-end"
       >
-        <Text className="text-lg font-medium text-center" style={{ color: colors.primary }}>
+        <Text className="text-lg font-medium text-center" style={{ color: colors.primary, fontFamily: 'SemiBold' }}>
           Forgot Password?
         </Text>
       </TouchableOpacity>
@@ -134,20 +134,26 @@ const LoginScreen = () => {
           activeOpacity={0.8}
           disabled={!canLogin || loading}
           onPress={handleLogin}
-          className={`flex-row justify-center mb-6 rounded-lg py-4 items-center ${canLogin ? 'bg-purple-600' : 'bg-purple-600 opacity-50'
-            }`}
           style={{
-            elevation: 2,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
+        backgroundColor: canLogin ? colors.primary : colors.primary,
+        opacity: canLogin ? 1 : 0.5,
+        borderRadius: 8,
+        paddingVertical: 16,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 24,
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
           }}
         >
           {loading ? (
-            <ActivityIndicator color="#fff" />
+        <ActivityIndicator color="#fff" />
           ) : (
-            <Text className="text-white text-lg font-semibold">Login</Text>
+        <Text style={{ color: '#fff', fontSize: 18, fontWeight: '600' }}>Login</Text>
           )}
         </TouchableOpacity>
       </View>

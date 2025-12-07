@@ -4,6 +4,7 @@ import { View, Text, FlatList, StyleSheet, Image, TouchableOpacity, Dimensions, 
 import { fetchCategories } from '../api/auth.api'; // Make sure this import path is correct
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types'; // adjust this path to your types file
+import { colors } from './colors';
 
 const numColumns = 2;
 const itemWidth = Dimensions.get('window').width / numColumns - 24;
@@ -95,7 +96,8 @@ const styles = StyleSheet.create({
   },
   seeAll: {
     fontSize: 14,
-    color: '#6C63FF',
+    color: colors.primary,
+    fontFamily: 'SemiBold',
   },
   card: {
     backgroundColor: '#fff',
@@ -111,12 +113,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   title: {
-    fontWeight: '600',
     fontSize: 14,
     marginBottom: 4,
+    fontFamily: 'semiBold',
+    fontWeight: '600'
   },
   subtext: {
     color: '#666',
     fontSize: 12,
+    fontFamily: 'Regular',
   },
 });

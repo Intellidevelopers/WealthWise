@@ -57,7 +57,7 @@ const PrivacyPolicy = () => {
         <Text style={styles.sectionTitle}>7. Contact Us</Text>
         <Text style={styles.sectionText}>
           If you have any questions about this Privacy Policy, please contact us at:{'\n'}
-          <Text style={styles.email}>support@wealthwise.com</Text>
+          <Text style={styles.email}>support@wealthwiseedu.com</Text>
         </Text>
 
         <Text style={styles.footer}>Last updated: September 2025</Text>

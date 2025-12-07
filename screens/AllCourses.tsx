@@ -7,17 +7,18 @@ import {
   Image,
   TouchableOpacity,
   ActivityIndicator,
+  Dimensions,
 } from 'react-native';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { fetchCourses } from '../api/auth.api';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../types'; // Make sure this points to your navigation types
+import { RootStackParamList } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import * as Localization from 'expo-localization';
 import moment from 'moment';
+import { colors } from '../components/colors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Courses'>;
-
 
 interface Course {
   _id: string;
@@ -49,24 +50,63 @@ interface Course {
   }>;
 }
 
+const { width } = Dimensions.get('window');
+const CARD_WIDTH = (width - 48) / 2; // 48 = padding (16*2) + gap (16)
+
+// Currency mapping based on region/country
+const getCurrencyByRegion = (locale: string): string => {
+  const regionCurrencyMap: { [key: string]: string } = {
+    'en-US': 'USD', 'en-CA': 'CAD', 'es-MX': 'MXN',
+    'en-GB': 'GBP', 'de-DE': 'EUR', 'fr-FR': 'EUR', 'es-ES': 'EUR', 'it-IT': 'EUR', 'nl-NL': 'EUR',
+    'ja-JP': 'JPY', 'zh-CN': 'CNY', 'ko-KR': 'KRW', 'en-IN': 'INR', 'hi-IN': 'INR',
+    'en-SG': 'SGD', 'th-TH': 'THB', 'vi-VN': 'VND', 'id-ID': 'IDR', 'ms-MY': 'MYR', 'en-PH': 'PHP',
+    'ar-SA': 'SAR', 'ar-AE': 'AED', 'en-ZA': 'ZAR', 'en-NG': 'NGN', 'en-KE': 'KES', 'en-EG': 'EGP',
+    'en-AU': 'AUD', 'en-NZ': 'NZD',
+    'pt-BR': 'BRL', 'es-AR': 'ARS', 'es-CL': 'CLP', 'es-CO': 'COP',
+  };
+
+  if (regionCurrencyMap[locale]) {
+    return regionCurrencyMap[locale];
+  }
+
+  const countryCode = locale.split('-')[1];
+  if (countryCode) {
+    const matchedKey = Object.keys(regionCurrencyMap).find(
+      key => key.endsWith(`-${countryCode}`)
+    );
+    if (matchedKey) {
+      return regionCurrencyMap[matchedKey];
+    }
+  }
+
+  return 'NGN';
+};
+
 const AllCourses = () => {
   const navigation = useNavigation<NavigationProp>();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [currencyFormatter, setCurrencyFormatter] = useState<(amount: number) => string>();
+  const [userCurrency, setUserCurrency] = useState<string>('NGN');
 
   useEffect(() => {
-    // Initialize currency formatter based on user's locale
     const initCurrencyFormatter = () => {
-      const locale = Localization.locale;
-      const currencyCode = Localization.currency || 'USD'; // Fallback to USD
+      const locale = Localization.getLocales()[0]?.languageTag || 'en-NG';
+      const detectedCurrency = getCurrencyByRegion(locale);
+      setUserCurrency(detectedCurrency);
       
       return (amount: number) => {
-        return new Intl.NumberFormat(locale, {
-          style: 'currency',
-          currency: currencyCode,
-        }).format(amount);
+        try {
+          return new Intl.NumberFormat(locale, {
+            style: 'currency',
+            currency: detectedCurrency,
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          }).format(amount);
+        } catch (error) {
+          return `${detectedCurrency} ${amount.toFixed(2)}`;
+        }
       };
     };
 
@@ -99,69 +139,156 @@ const AllCourses = () => {
 
   const renderItem = ({ item }: { item: Course }) => (
     <TouchableOpacity
-      className="bg-white rounded-xl w-full mb-4"
+      style={{
+        width: CARD_WIDTH,
+        backgroundColor: 'white',
+        borderRadius: 12,
+        marginBottom: 16,
+        overflow: 'hidden',
+      }}
       onPress={() =>
-  navigation.navigate('CourseDetails', {
-    course: {
-      ...item,
-      id: item.id ?? item._id,
-      price: item.price ?? 0,
-      createdAt: item.createdAt ?? '',
-      updatedAt: item.updatedAt ?? '',
-      lessons: item.lessons
-        ? item.lessons.map((lesson) => ({
-            ...lesson,
-            id: (lesson as any).id ?? lesson._id,
-          }))
-        : undefined,
-    },
-    courseId: item._id,
-    isPaid: (item.price ?? 0) > 0, // or however you determine if the course is paid
-  })
-}
-
+        navigation.navigate('CourseDetails', {
+          course: {
+            ...item,
+            id: item.id ?? item._id,
+            price: item.price ?? 0,
+            createdAt: item.createdAt ?? '',
+            updatedAt: item.updatedAt ?? '',
+            lessons: item.lessons
+              ? item.lessons.map((lesson) => ({
+                  ...lesson,
+                  id: (lesson as any).id ?? lesson._id,
+                }))
+              : undefined,
+          },
+          courseId: item._id,
+          isPaid: (item.price ?? 0) > 0,
+        })
+      }
     >
-      <View className="relative">
+      {/* Thumbnail with Overlay */}
+      <View style={{ position: 'relative' }}>
         <Image
           source={{ uri: item.thumbnail }}
-          className="h-52 w-full"
+          style={{ width: '100%', height: 140 }}
           resizeMode="cover"
-          style={{ borderTopLeftRadius: 12, borderTopRightRadius: 12 }}
         />
-        <View className="absolute top-3 right-3 bg-white p-1 rounded-full shadow">
-          <Text className="text-sm text-gray-500 mt-1 px-2">
-            By: {item.instructor?.firstName ?? "Unknown"} {item.instructor?.lastName ?? ""}      
+        
+        {/* Price Badge - Bottom Left */}
+        <View 
+          style={{
+            position: 'absolute',
+            bottom: 8,
+            left: 8,
+            backgroundColor: colors.primary,
+            paddingVertical: 6,
+            paddingHorizontal: 10,
+            borderRadius: 30,
+          }}
+        >
+          <Text style={{ fontSize: 14, color: '#fff', fontFamily: 'Regular' }}>
+            {currencyFormatter ? currencyFormatter(item.price ?? 0) : `${userCurrency} ${item.price ?? 0}`}
+          </Text>
+        </View>
+
+        {/* Free/Pro Badge - Top Right */}
+        <View
+          style={{
+            position: 'absolute',
+            top: 8,
+            right: 8,
+            backgroundColor: (item.price ?? 0) === 0 ? '#dcfce7' : '#fee2e2',
+            paddingVertical: 4,
+            paddingHorizontal: 8,
+            borderRadius: 12,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 10,
+              color: (item.price ?? 0) === 0 ? '#16a34a' : '#dc2626',
+            }}
+          >
+            {(item.price ?? 0) === 0 ? 'Free' : 'Pro'}
           </Text>
         </View>
       </View>
 
-      <View className='flex-row items-center justify-between mt-3 px-2'>
+      {/* Course Info */}
+      <View style={{ padding: 12 }}>
         <Text
-        className="mt-3 text-lg text-gray-800"
-        numberOfLines={2}
-        style={{ fontFamily: 'SemiBold' }}
-      >
-        {item.title}
-      </Text>
-      <Text
-        className="mt-3 text-2xl text-gray-800"
-        numberOfLines={2}
-        style={{ fontFamily: 'SemiBold' }}
-      >
-        {currencyFormatter ? currencyFormatter(item.price ?? 0) : `$${item.price ?? 0}`}
-      </Text>
-      </View>
+          numberOfLines={2}
+          style={{
+            fontSize: 14,
+            fontWeight: '700',
+            color: '#1f2937',
+            marginBottom: 8,
+            lineHeight: 18,
+            fontFamily: 'SemiBold',
+          }}
+        >
+          {item.title}
+        </Text>
 
-      
-
-
-      <View className="flex-row items-center justify-between mt-2 p-2">
-        <View className="flex-row items-center bg-purple-100 px-2 py-1 rounded-full">
-          <MaterialIcons name="access-time" size={16} color="#9ca3af" />
-          <Text className="text-xs text-gray-500 ml-1">{item.duration}</Text>
+        {/* Instructor */}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginBottom: 6,
+          }}
+        >
+          <MaterialIcons name="person-outline" size={14} color="#6b7280" />
+          <Text
+            numberOfLines={1}
+            style={{
+              fontSize: 11,
+              color: '#6b7280',
+              marginLeft: 4,
+              flex: 1,
+            }}
+          >
+            {item.instructor?.firstName ?? 'Unknown'} {item.instructor?.lastName ?? ''}
+          </Text>
         </View>
-        <View className="flex-row items-center">
-          <Text className="text-xs text-gray-500 ml-1">{moment(item.createdAt).format('MMMM D, YYYY')}</Text>
+
+        {/* Duration */}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginBottom: 6,
+          }}
+        >
+          <MaterialIcons name="timer" size={14} color="#6b7280" />
+          <Text
+            style={{
+              fontSize: 11,
+              color: '#6b7280',
+              marginLeft: 4,
+            }}
+          >
+            {item.duration}
+          </Text>
+        </View>
+
+        {/* Date */}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
+          <MaterialIcons name="calendar-today" size={12} color="#9ca3af" />
+          <Text
+            style={{
+              fontSize: 10,
+              color: '#9ca3af',
+              marginLeft: 4,
+            }}
+          >
+            {moment(item.createdAt).format('MMM D, YYYY')}
+          </Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -173,12 +300,12 @@ const AllCourses = () => {
 
   return (
     <View className="flex-1 bg-gray-100 px-4 pt-16">
-      {/* Back Button */}
-      <View className='mb-12 flex-row items-center'>
-        <TouchableOpacity onPress={() => navigation.goBack()} className='w-12'>
-        <AntDesign name="arrow-left" size={24} color="#000" />
-      </TouchableOpacity>
-      <Text className="text-2xl font-bold">Popular Courses</Text>
+      {/* Header */}
+      <View className="mb-6 flex-row items-center">
+        <TouchableOpacity onPress={() => navigation.goBack()} className="w-12">
+          <MaterialIcons name="arrow-back" size={24} color="#000" />
+        </TouchableOpacity>
+        <Text className="text-2xl font-bold">Courses</Text>
       </View>
 
       {/* Search Bar */}
@@ -198,15 +325,20 @@ const AllCourses = () => {
         <ActivityIndicator size="large" color="#9333ea" />
       ) : (
         <FlatList
+          key="grid-2-columns"
           data={filteredCourses}
           renderItem={renderItem}
           keyExtractor={(item) => item.id ?? item._id ?? ''}
+          numColumns={2}
+          columnWrapperStyle={{
+            justifyContent: 'space-between',
+          }}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-          <View className="mt-12 items-center justify-center">
-            <Text className="text-gray-500 text-lg">No popular available</Text>
-          </View>
-        }
+            <View className="mt-12 items-center justify-center">
+              <Text className="text-gray-500 text-lg">No courses available</Text>
+            </View>
+          }
         />
       )}
     </View>
